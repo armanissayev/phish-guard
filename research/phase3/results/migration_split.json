@@ -1,0 +1,12 @@
+{
+  "old_train": 1056363,
+  "new_train": 1056923,
+  "old_validation": 240862,
+  "new_validation": 240302,
+  "moved_rows": 316362,
+  "old_weight_groups": 344142,
+  "new_weight_groups": 344141,
+  "canonical_overlap": 0,
+  "old_seed42_sha256": "e88235854c52367d476d1593e7754a10c66551d777713a4614146509b12f5379",
+  "new_seed42_sha256": "8c142af6d1ecb74803e84ed24186ac5e181fb5be4d6a16cd3e1690535a073b60"
+}

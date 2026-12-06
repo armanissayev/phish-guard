@@ -1,0 +1,75 @@
+{
+  "status": "Frozen research candidate pending independent evaluation",
+  "model": "source",
+  "seed": 42,
+  "sha256": "9b9e06e271fa2ac2f78f82db92190c01a91bdf1edfcb537a3895ad98e4833341",
+  "representation": "invariant",
+  "feature_code_sha256": "484c4146627b7acd53188a56ddba9219c66437d120c1519a5e12b2ce3e4ba87d",
+  "calibration": "platt",
+  "parameters": {
+    "slope": 1.1567952160307962,
+    "intercept": 0.06975749818027499
+  },
+  "policy": "T1",
+  "cutoffs": [
+    {
+      "policy": "T1",
+      "budget": 0.01,
+      "t": 0.8634899942093032,
+      "useful": true,
+      "eligible": "all,source1,source2,source4,http,https"
+    },
+    {
+      "policy": "T1",
+      "budget": 0.05,
+      "t": 0.612625312528779,
+      "useful": true,
+      "eligible": "all,source1,source2,source4,http,https"
+    },
+    {
+      "policy": "T1",
+      "budget": 0.1,
+      "t": 0.47120882826453225,
+      "useful": true,
+      "eligible": "all,source1,source2,source4,http,https"
+    }
+  ],
+  "population": {
+    "source_hashes": {
+      "dataset1.csv": "accb2dfbfd3329a8b5cb1b85dcad90314a660c272be755cb45d0f6865014b466",
+      "dataset2.csv": "f760cdb6ef3edfd17783a66baf3d0b8dc62862e14654bda5ca30e4906b378264",
+      "dataset3.csv": "6198d233fb3c74256d721c66a57e8d124339790775f7a1bc1084ed7562a3011b",
+      "dataset4.csv": "8cee26a785e547c6ed88cb677e4e1d92fafed47dad2c2dc2e9462b5f63044eb6"
+    },
+    "rows": 1297219,
+    "domains": 344143,
+    "multi_source": 517529,
+    "global_conflicts": 15,
+    "ordered_keys_sha256": "e20cd4da71334d47deaa078b14c5aac1cdb817bb8257f88a69a96630bc995fb6",
+    "membership_sha256": "669dca28b584c40e0f2a93304c89d443f7b77fe3772b6f58754de92c37374a3a",
+    "smoke": false
+  },
+  "fit": {
+    "params": {
+      "n_estimators": 100,
+      "max_depth": 5,
+      "learning_rate": 0.1,
+      "min_child_weight": 8,
+      "subsample": 0.85,
+      "colsample_bytree": 0.9,
+      "reg_lambda": 4,
+      "tree_method": "hist",
+      "eval_metric": "logloss",
+      "early_stopping_rounds": 12,
+      "n_jobs": 3,
+      "random_state": 42
+    },
+    "representation": "invariant",
+    "policy": "source",
+    "fit_membership": "0d4e3bcebba959d1c9676da19d65f0c7bb5f9d551c1eed29f52728a5a7fcfbcb",
+    "stop_membership": "b6a93aa9082ea8f03d25737a7751d64e1bb7996a6dca551952cceec3d92abe68",
+    "weights_sha256": "76a0a14a273b2b57aa5504ba2f9e2a2a83207b8062bbc7e7a4fdb81f50ab9731",
+    "feature_code": "484c4146627b7acd53188a56ddba9219c66437d120c1519a5e12b2ce3e4ba87d"
+  },
+  "partitions": "../phase3/results/partition-42.npz"
+}

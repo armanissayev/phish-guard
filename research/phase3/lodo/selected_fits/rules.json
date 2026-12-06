@@ -1,0 +1,126 @@
+{
+  "1": {
+    "sha256": "652495a142553ae7135bf0b46bf18cef4ec4b5028cbe0dbe63bf1b706b641a8f",
+    "calibration": "platt",
+    "parameters": {
+      "slope": 1.1455400625428174,
+      "intercept": -0.015223338548369799
+    },
+    "cutoffs": [
+      {
+        "policy": "T1",
+        "budget": 0.01,
+        "t": 0.9880604065930609,
+        "useful": true,
+        "eligible": "all,source2,source4,http,https"
+      },
+      {
+        "policy": "T1",
+        "budget": 0.05,
+        "t": 0.9357374933129833,
+        "useful": true,
+        "eligible": "all,source2,source4,http,https"
+      },
+      {
+        "policy": "T1",
+        "budget": 0.1,
+        "t": 0.892666549886012,
+        "useful": true,
+        "eligible": "all,source2,source4,http,https"
+      }
+    ]
+  },
+  "2": {
+    "sha256": "7fdd6cbb004a8e253ca7f4efe130cc716ecaf0e35219b01536451788947d1813",
+    "calibration": "platt",
+    "parameters": {
+      "slope": 1.294366454216954,
+      "intercept": -0.3403915718240614
+    },
+    "cutoffs": [
+      {
+        "policy": "T1",
+        "budget": 0.01,
+        "t": 0.9955923037014351,
+        "useful": true,
+        "eligible": "all,source1,source4,http,https"
+      },
+      {
+        "policy": "T1",
+        "budget": 0.05,
+        "t": 0.9746215675144856,
+        "useful": true,
+        "eligible": "all,source1,source4,http,https"
+      },
+      {
+        "policy": "T1",
+        "budget": 0.1,
+        "t": 0.9407212227708363,
+        "useful": true,
+        "eligible": "all,source1,source4,http,https"
+      }
+    ]
+  },
+  "3": {
+    "sha256": "c2d9fe4bdb1d3f8b2c69d2e90ec20f0f38b835ce4d3f7609e160353e77048d45",
+    "calibration": "platt",
+    "parameters": {
+      "slope": 1.258582283958782,
+      "intercept": 0.13322965463087366
+    },
+    "cutoffs": [
+      {
+        "policy": "T1",
+        "budget": 0.01,
+        "t": 0.8383932219553564,
+        "useful": true,
+        "eligible": "all,source1,source2,source4,http,https"
+      },
+      {
+        "policy": "T1",
+        "budget": 0.05,
+        "t": 0.5645107742808076,
+        "useful": true,
+        "eligible": "all,source1,source2,source4,http,https"
+      },
+      {
+        "policy": "T1",
+        "budget": 0.1,
+        "t": 0.40188873792661367,
+        "useful": true,
+        "eligible": "all,source1,source2,source4,http,https"
+      }
+    ]
+  },
+  "4": {
+    "sha256": "bc7b9cad17c878d946509f9f03ef7f9cc3df9b570e7098f7e19e417aa39abb18",
+    "calibration": "platt",
+    "parameters": {
+      "slope": 1.0755497917925136,
+      "intercept": -0.06272694485546777
+    },
+    "cutoffs": [
+      {
+        "policy": "T1",
+        "budget": 0.01,
+        "t": 0.9949753097730545,
+        "useful": true,
+        "eligible": "all,source1,https"
+      },
+      {
+        "policy": "T1",
+        "budget": 0.05,
+        "t": 0.9498799563956297,
+        "useful": true,
+        "eligible": "all,source1,https"
+      },
+      {
+        "policy": "T1",
+        "budget": 0.1,
+        "t": 0.8010912267320917,
+        "useful": true,
+        "eligible": "all,source1,https"
+      }
+    ]
+  }
+}

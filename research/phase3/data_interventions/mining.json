@@ -1,0 +1,14 @@
+{
+  "available": true,
+  "archive": "https://snapshot.debian.org/archive/debian/20230612T000000Z/dists/bookworm/",
+  "package_sha256": "5a9cad7ffca4de38fe2a57d51586c2a05c6e57fb688227f1b8e0bd15369c45de",
+  "release_sha256": "010b226303e531b2ca0d268079228b6667418b8ad021d6c126374837ad327055",
+  "release_date": "Date: Sat, 10 Jun 2023 08:51:17 UTC",
+  "n": 2421,
+  "domains": 1779,
+  "eligible": 2421,
+  "ordered_keys_sha256": "ee7edcb39ed197924e1ddf4aa8c0dcf554e21ebe7fd7051c10214347ae8259c3",
+  "overlaps": 0,
+  "verified_benign": 0,
+  "quality": "Presumed benign from archived Debian maintainer Homepage field. No target contacted."
+}

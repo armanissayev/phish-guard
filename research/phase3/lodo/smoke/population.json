@@ -1,0 +1,18 @@
+{
+  "smoke": true,
+  "source_hashes": {
+    "dataset1.csv": "accb2dfbfd3329a8b5cb1b85dcad90314a660c272be755cb45d0f6865014b466",
+    "dataset2.csv": "f760cdb6ef3edfd17783a66baf3d0b8dc62862e14654bda5ca30e4906b378264",
+    "dataset3.csv": "6198d233fb3c74256d721c66a57e8d124339790775f7a1bc1084ed7562a3011b",
+    "dataset4.csv": "8cee26a785e547c6ed88cb677e4e1d92fafed47dad2c2dc2e9462b5f63044eb6"
+  },
+  "rows": 50554,
+  "domains": 28405,
+  "multi_source": 75,
+  "global_conflicts": 15,
+  "global_conflict_keys_sha256": "0950d13e787c1cbc82212a87ec1e4938a8bff52c8dcea3a3193e415b705a256d",
+  "sampled_conflicts_excluded": 1,
+  "pool_sha256": "e0afeeceb993461bd264a7bde77147d8d840ceab34120a6e0294e95ae4e66b92",
+  "ordered_keys_sha256": "f734499919fe64953642589b7b5a85d5d0395483d6da2ff4c761c51ac0b45258",
+  "membership_sha256": "3df59e244ead184b9edc7c53ea3038f940ea50f30bd5c20cacef70558c0c4cc2"
+}

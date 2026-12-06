@@ -1,0 +1,38 @@
+[
+  {
+    "endpoint": "overall FPR",
+    "independent_rows": 1825,
+    "cluster_adjusted_rows": 2190,
+    "minimum_domains_at_two_each": 1095
+  },
+  {
+    "endpoint": "HTTP FPR",
+    "independent_rows": 865,
+    "cluster_adjusted_rows": 1038,
+    "minimum_domains_at_two_each": 519
+  },
+  {
+    "endpoint": "HTTPS FPR",
+    "independent_rows": 1825,
+    "cluster_adjusted_rows": 2190,
+    "minimum_domains_at_two_each": 1095
+  },
+  {
+    "endpoint": "recall estimation",
+    "independent_rows": 897,
+    "cluster_adjusted_rows": 1076,
+    "minimum_domains_at_two_each": 538
+  },
+  {
+    "endpoint": "paired recall difference",
+    "independent_rows": 1745,
+    "cluster_adjusted_rows": 2094,
+    "minimum_domains_at_two_each": 1047
+  },
+  {
+    "endpoint": "recall noninferiority",
+    "independent_rows": 3925,
+    "cluster_adjusted_rows": 4710,
+    "minimum_domains_at_two_each": 2355
+  }
+]
