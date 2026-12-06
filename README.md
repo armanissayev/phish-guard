@@ -87,3 +87,45 @@ python backend/candidate.py --output backend/candidates/domain_split_xgboost.ubj
 python backend/evaluate.py test_url_metadata.csv.gz --from-date 2025-05-24 \
   --candidate backend/candidates/domain_split_xgboost.ubj
 ```
+
+## Phase 2 research
+
+[Read the Phase 2 report](REPORT_PHASE_2.md) for the reproducibility audit, training distributions, explanations, protocol pairs and five controlled ablations. All measurements use offline URL strings. The research entry point is independent of the FastAPI service.
+
+From the repository root, use Python 3.12 and the macOS OpenMP runtime described above.
+
+```bash
+python3.12 -m venv research/.venv
+source research/.venv/bin/activate
+python -m pip install -r research/requirements.txt
+mkdir -p research/inputs
+curl --fail --location --output research/inputs/test_url_metadata.csv.gz \
+  https://raw.githubusercontent.com/aI-area/PhishDetecting/aedc3dd65fd92a187f5c174cd8a93a89588a98f6/dataset/PhreshPhish/test_url_metadata.csv.gz
+python research/run.py all --smoke --snapshot
+```
+
+The smoke run writes to `research/smoke/` and uses sampled training data, eight trees per fit and 200 bootstrap draws. The compact 2026 snapshot provides the exact archived monthly scoring rows and paired crawl evidence. The runner verifies file fingerprints and domain isolation. [Source provenance](research/reproducibility/SOURCES.md)
+
+To replay everything in a fresh output directory, run the following command.
+
+```bash
+python research/run.py all --snapshot --seeds 42 123 2026 --out /tmp/phishguard-phase2-replay
+```
+
+Individual stages share their output directory. The following sequence writes to the default `research/` directory. Use the same `--out` for each command to keep a separate run.
+
+```bash
+python research/run.py prepare audit --snapshot
+python research/run.py distributions
+python research/run.py train --seeds 42 123 2026
+python research/run.py evaluate --seeds 42 123 2026
+python research/run.py interpret protocol --snapshot
+python research/run.py qa report
+python -m unittest discover -s research/tests -v
+```
+
+With the complete archived feed, monthly benign exports and crawl event CSVs present, omit `--snapshot` to reconstruct monthly membership from raw metadata. Set `--inputs` to their directory. The four original training CSVs live in `backend/data/`. The archive filenames and hashes appear in the [input manifest](research/reproducibility/manifest.json).
+
+The analysis stages regenerate their figures. Evaluation writes the full URL-stratified metrics and paired domain intervals. The report stage regenerates the Markdown summaries. Local model binaries, feature caches and per-pair prediction exports are reproducible and excluded from Git. Each fit has a tracked configuration, split seed, frozen cutoffs, timing and SHA-256. An identical saved fit can be reused. Use a fresh output directory to time a new run.
+
+A separate full run using the compact snapshot reproduced the raw-metadata run's baseline metrics, historical error tables, cohort memberships and splits. [Independent replay verification](research/reproducibility/replay_verification.json) · [Automated checks and environment](research/reproducibility/qa.json)
