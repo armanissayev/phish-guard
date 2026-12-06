@@ -1,0 +1,49 @@
+{
+  "run": {
+    "config": "C",
+    "split_seed": 42,
+    "columns": [
+      "is_https",
+      "url_length",
+      "num_subdomains",
+      "has_at_symbol",
+      "num_special_chars",
+      "has_suspicious_keywords",
+      "digit_letter_ratio",
+      "entropy",
+      "domain_length",
+      "num_parameters",
+      "num_hyphens_in_domain",
+      "similar_to_brand",
+      "path_length"
+    ],
+    "parameters": {
+      "n_estimators": 400,
+      "max_depth": 6,
+      "min_child_weight": 16,
+      "learning_rate": 0.06,
+      "subsample": 0.85,
+      "colsample_bytree": 0.9,
+      "reg_lambda": 4,
+      "tree_method": "hist",
+      "eval_metric": "aucpr",
+      "early_stopping_rounds": 35,
+      "n_jobs": 4,
+      "random_state": 42
+    },
+    "weighted": true,
+    "pool_sha256": "b261334e1ec75fe6ef9781ec57220edaee16451a5d25d6551b65c12a771a7c00"
+  },
+  "thresholds": {
+    "0.01": 0.8848759531974792,
+    "0.05": 0.6331490278244019,
+    "0.1": 0.4712221324443817
+  },
+  "fit_seconds": 42.77369025000371,
+  "process_maxrss_native": 943210496,
+  "trees": 400,
+  "best_iteration": 398,
+  "validation_aucpr_best": 0.9131791000095936,
+  "bytes": 1252757,
+  "sha256": "3a6651f7411bf21db67a6d37b4dca89a0a1a25a2ec111b302b38fe66dc3c0a21"
+}

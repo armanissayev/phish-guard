@@ -1,0 +1,16 @@
+group,member,wins,n
+all,XGBoost,1340,2048
+all,SVM,244,2048
+all,LR,464,2048
+http,XGBoost,644,1024
+http,SVM,258,1024
+http,LR,122,1024
+https,XGBoost,707,1024
+https,SVM,83,1024
+https,LR,234,1024
+phishing,XGBoost,612,1024
+phishing,SVM,207,1024
+phishing,LR,205,1024
+benign,XGBoost,746,1024
+benign,SVM,56,1024
+benign,LR,222,1024

@@ -1,5 +1,6 @@
 {
   "smoke": false,
+  "monthly_source": "archived raw metadata",
   "source_files": {
     "dataset1.csv": {
       "sha256": "accb2dfbfd3329a8b5cb1b85dcad90314a660c272be755cb45d0f6865014b466",

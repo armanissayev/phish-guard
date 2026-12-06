@@ -1,0 +1,29 @@
+{
+  "summary": "15 automated tests passed. The existing backend prediction check passed. All 256 sampled ensemble verdicts and winning components agreed with the production entry point.",
+  "tests": 15,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "production_parity_urls": 256,
+  "checked_model_files": 15,
+  "compact_monthly_hashes_verified": 4,
+  "tree_shap_probability_additivity_atol": 2e-05,
+  "python": "3.12.6",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "packages": {
+    "xgboost": "3.0.1",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.6.1",
+    "tldextract": "5.3.1",
+    "shap": "0.48.0",
+    "matplotlib": "3.10.3",
+    "fastapi": "0.165.2",
+    "joblib": "1.5.3"
+  },
+  "development_notes": [
+    "The first distribution pass stopped on pandas variance dispatch. The completed pass computed variance on numeric arrays.",
+    "A development smoke run reached the report stage before the renderer was available. The final runner includes report generation."
+  ]
+}

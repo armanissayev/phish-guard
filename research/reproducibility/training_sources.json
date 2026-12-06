@@ -1,0 +1,62 @@
+{
+  "dataset1.csv": {
+    "raw_classes": {
+      "legitimate": 345738,
+      "phishing": 104438
+    },
+    "cleaning": {
+      "input": 450176,
+      "duplicates": 340,
+      "invalid": 484
+    },
+    "rows": 449352,
+    "domains": 133351,
+    "phishing": 103768,
+    "benign": 345584
+  },
+  "dataset2.csv": {
+    "raw_classes": {
+      "phishing": 156422,
+      "legitimate": 392924
+    },
+    "cleaning": {
+      "input": 549346,
+      "duplicates": 41923,
+      "invalid": 966,
+      "conflicting_keys": 1
+    },
+    "rows": 506455,
+    "domains": 151070,
+    "phishing": 113650,
+    "benign": 392805
+  },
+  "dataset3.csv": {
+    "raw_classes": {
+      "phishing": 54807
+    },
+    "cleaning": {
+      "input": 54807,
+      "duplicates": 1355
+    },
+    "rows": 53452,
+    "domains": 8933,
+    "phishing": 53452,
+    "benign": 0
+  },
+  "dataset4.csv": {
+    "raw_classes": {
+      "phishing": 394982,
+      "legitimate": 427028
+    },
+    "cleaning": {
+      "input": 822010,
+      "duplicates": 15864,
+      "invalid": 548,
+      "conflicting_keys": 12
+    },
+    "rows": 805574,
+    "domains": 322859,
+    "phishing": 378657,
+    "benign": 426917
+  }
+}
