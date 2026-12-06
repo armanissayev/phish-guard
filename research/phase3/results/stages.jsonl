@@ -4,3 +4,15 @@
 {"stage": "lodo", "seeds": [42, 123, 2026], "smoke": false, "seconds": 31.79516625404358}
 {"stage": "train", "seeds": [42, 123, 2026], "smoke": false, "seconds": 65.59364700317383}
 {"stage": "freeze", "seeds": [42, 123, 2026], "smoke": false, "seconds": 0.017401933670043945}
+{"stage": "evaluate", "seeds": [42, 123, 2026], "smoke": false, "seconds": 107.62198090553284}
+{"stage": "supplement", "seeds": [42, 123, 2026], "smoke": false, "seconds": 17.720633029937744}
+{"stage": "qa", "seeds": [42, 123, 2026], "smoke": false, "seconds": 41.95958232879639}
+{"stage": "report", "seeds": [42, 123, 2026], "smoke": false, "seconds": 24.99380087852478}
+{"stage": "transfer", "seeds": [42, 123, 2026], "smoke": false, "seconds": 8.791515350341797}
+{"stage": "qa", "seeds": [42, 123, 2026], "smoke": false, "seconds": 20.5195791721344}
+{"stage": "report", "seeds": [42, 123, 2026], "smoke": false, "seconds": 1.5235669612884521}
+{"stage": "lodo", "seeds": [42, 123, 2026], "smoke": false, "seconds": 15.914610862731934}
+{"stage": "evaluate", "seeds": [42, 123, 2026], "smoke": false, "seconds": 131.62146401405334}
+{"stage": "transfer", "seeds": [42, 123, 2026], "smoke": false, "seconds": 6.183444976806641}
+{"stage": "qa", "seeds": [42, 123, 2026], "smoke": false, "seconds": 20.2454252243042}
+{"stage": "report", "seeds": [42, 123, 2026], "smoke": false, "seconds": 1.5405011177062988}

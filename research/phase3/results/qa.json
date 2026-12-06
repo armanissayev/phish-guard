@@ -1,0 +1,11 @@
+{
+  "phase3_tests": 10,
+  "historical_tests": 23,
+  "backend_prediction": "passed",
+  "verified_model_files": 94,
+  "recomputed_validation_thresholds": 555,
+  "full_partitions_checked": 15,
+  "lodo_folds": 4,
+  "independently_recomputed_primary_cohort_matrices": 30,
+  "immutable_freeze_valid": true
+}
