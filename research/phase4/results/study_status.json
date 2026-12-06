@@ -1,0 +1,43 @@
+{
+  "study": "PhishGuard Phase 4",
+  "as_of_utc": "2026-12-06T19:05:50.732642+00:00",
+  "outcome": "E",
+  "engineering": "verified on historical and synthetic data",
+  "scientific": "pending independent evaluation",
+  "earliest_eligible_utc": "2027-01-01",
+  "authorized_window": null,
+  "approved_frames": 0,
+  "adjudicated_records": 0,
+  "quotas": {
+    "verified_phishing": 4710,
+    "adjudicated_benign_http": 1038,
+    "adjudicated_benign_https": 2190
+  },
+  "shortfall": {
+    "verified_phishing": 4710,
+    "adjudicated_benign_http": 1038,
+    "adjudicated_benign_https": 2190
+  },
+  "total_shortfall": 7938,
+  "independent_evaluation_invocations": 0,
+  "independent_model_comparison": null,
+  "independent_target_attainment": null,
+  "independent_operational_impact": null,
+  "registered_freeze": "387e50df275c272d3fc9d60e794a65365cafbc8f",
+  "evidence": {
+    "frozen_artifacts": "freeze_verification.json",
+    "historical_replay": "replay_log.json",
+    "power": "power_audit.csv",
+    "qa": "tests.json",
+    "independent_results": "independent_results.csv",
+    "claims": "claims_registry.csv"
+  },
+  "blockers": [
+    "authorized independent custodian and blinded reviewers",
+    "original independent source releases, rights and provenance",
+    "prospectively deposited window and acquisition plan",
+    "eligible observations and independently corroborated labels",
+    "closed, fingerprinted and externally authorized holdout"
+  ],
+  "decision": "retain current production configuration"
+}

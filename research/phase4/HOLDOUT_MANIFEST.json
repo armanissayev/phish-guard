@@ -1,0 +1,20 @@
+{
+  "study": "phishguard-phase4",
+  "as_of": "2026-12-06",
+  "state": "unsealed",
+  "outcome": "E",
+  "custodian": null,
+  "authorization": null,
+  "registered_start": null,
+  "registered_end": null,
+  "dataset_version": null,
+  "registered_frames": {},
+  "reviewers": [],
+  "received_rows": 0,
+  "sealed_rows": 0,
+  "packet_sha256": null,
+  "seal_sha256": null,
+  "independent_scoring_invocations": 0,
+  "independent_results": null,
+  "date_basis": "UTC"
+}

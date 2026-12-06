@@ -1,0 +1,35 @@
+{
+  "status": "no independent intake",
+  "as_of": "2026-12-06",
+  "received": 0,
+  "eligible": 0,
+  "removed_counts": {
+    "malformed": 0,
+    "outside_window": 0,
+    "historical_match": 0,
+    "conflicting_labels": 0,
+    "duplicate": 0
+  },
+  "denominator": 0,
+  "observed_overlap_rate": null,
+  "required": {
+    "verified_phishing": 4710,
+    "adjudicated_benign_http": 1038,
+    "adjudicated_benign_https": 2190
+  },
+  "shortfall": {
+    "verified_phishing": 4710,
+    "adjudicated_benign_http": 1038,
+    "adjudicated_benign_https": 2190
+  },
+  "total_shortfall": 7938,
+  "evaluable_domains": 0,
+  "date_basis": "UTC",
+  "match_counts": {
+    "exact_url": 0,
+    "normalized_url": 0,
+    "domain": 0,
+    "multiple_source_key": 0,
+    "duplicate_source_record": 0
+  }
+}
