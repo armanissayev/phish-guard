@@ -1,0 +1,37 @@
+{
+  "sha256": "8acddc2a7d7a0088c44392025da247f8647b284e8fe2a1f30652167e493f5af6",
+  "thresholds": {
+    "0.01": 0.8675140738487244,
+    "0.05": 0.5638635754585266,
+    "0.1": 0.3988669812679291
+  },
+  "columns": [
+    "is_https",
+    "url_length",
+    "num_subdomains",
+    "has_at_symbol",
+    "num_special_chars",
+    "has_suspicious_keywords",
+    "digit_letter_ratio",
+    "entropy",
+    "domain_length",
+    "num_parameters",
+    "num_hyphens_in_domain",
+    "similar_to_brand",
+    "path_length",
+    "host_label_count",
+    "longest_host_label",
+    "host_digit_count",
+    "host_separator_count",
+    "path_segment_count",
+    "longest_path_segment",
+    "path_digit_count",
+    "path_separator_count",
+    "query_length",
+    "fragment_length",
+    "pct_encoded_count",
+    "explicit_port"
+  ],
+  "train_sha256": "8c142af6d1ecb74803e84ed24186ac5e181fb5be4d6a16cd3e1690535a073b60",
+  "validation_sha256": "459855e8cac73e5c94ad6c8f1b1d3fee3a53daf1af7a1493877cd479a2ef1f6c"
+}

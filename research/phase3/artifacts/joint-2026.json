@@ -1,0 +1,43 @@
+{
+  "run": {
+    "params": {
+      "n_estimators": 100,
+      "max_depth": 5,
+      "learning_rate": 0.1,
+      "min_child_weight": 8,
+      "subsample": 0.85,
+      "colsample_bytree": 0.9,
+      "reg_lambda": 4,
+      "tree_method": "hist",
+      "eval_metric": "logloss",
+      "early_stopping_rounds": 12,
+      "n_jobs": 3,
+      "random_state": 42
+    },
+    "representation": "invariant",
+    "policy": "source_domain",
+    "fit_membership": "ede0093d8bffb56e6fb3de1e515551a10cfdb8c7edb2dd882c129a497ba209de",
+    "stop_membership": "2a79423e2105fd4f61864cb5275de2089aedc4ef9aebf3272aeb12d3f8d50596",
+    "weights_sha256": "f6bf445d263a6661e92e795193e972c0a5e3206e930296aba01d8cd804dc51f8",
+    "feature_code": "484c4146627b7acd53188a56ddba9219c66437d120c1519a5e12b2ce3e4ba87d"
+  },
+  "fit_n": 100000,
+  "stop_n": 30000,
+  "sha256": "e5cd792b99452575a60a015da155a3d499243eac2ac60d38c92cabf0bf4ce11f",
+  "bytes": 205589,
+  "fit_seconds": 0.6582172920025187,
+  "peak_rss_bytes": 1205108736,
+  "best_iteration": 99,
+  "effective_sample_size": 62734.85900402176,
+  "source_weight": {
+    "1": 28922.22420374092,
+    "2": 19093.747941352158,
+    "3": 5571.592344560262,
+    "4": 46412.43551034665
+  },
+  "mined_weight": 0.0,
+  "class_weight": {
+    "0": 47973.91307675665,
+    "1": 52026.08692324333
+  }
+}

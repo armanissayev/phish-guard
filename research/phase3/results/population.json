@@ -1,0 +1,15 @@
+{
+  "source_hashes": {
+    "dataset1.csv": "accb2dfbfd3329a8b5cb1b85dcad90314a660c272be755cb45d0f6865014b466",
+    "dataset2.csv": "f760cdb6ef3edfd17783a66baf3d0b8dc62862e14654bda5ca30e4906b378264",
+    "dataset3.csv": "6198d233fb3c74256d721c66a57e8d124339790775f7a1bc1084ed7562a3011b",
+    "dataset4.csv": "8cee26a785e547c6ed88cb677e4e1d92fafed47dad2c2dc2e9462b5f63044eb6"
+  },
+  "rows": 1297219,
+  "domains": 344143,
+  "multi_source": 517529,
+  "global_conflicts": 15,
+  "ordered_keys_sha256": "e20cd4da71334d47deaa078b14c5aac1cdb817bb8257f88a69a96630bc995fb6",
+  "membership_sha256": "669dca28b584c40e0f2a93304c89d443f7b77fe3772b6f58754de92c37374a3a",
+  "smoke": false
+}

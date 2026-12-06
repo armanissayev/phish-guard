@@ -1,0 +1,6 @@
+{"stage": "migration", "seeds": [42, 123, 2026], "smoke": false, "seconds": 147.73710894584656}
+{"stage": "prepare", "seeds": [42, 123, 2026], "smoke": false, "seconds": 195.24155068397522}
+{"stage": "diagnostics", "seeds": [42, 123, 2026], "smoke": false, "seconds": 12.853286266326904}
+{"stage": "lodo", "seeds": [42, 123, 2026], "smoke": false, "seconds": 31.79516625404358}
+{"stage": "train", "seeds": [42, 123, 2026], "smoke": false, "seconds": 65.59364700317383}
+{"stage": "freeze", "seeds": [42, 123, 2026], "smoke": false, "seconds": 0.017401933670043945}

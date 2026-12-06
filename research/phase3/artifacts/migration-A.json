@@ -1,0 +1,25 @@
+{
+  "sha256": "6e8468c5c5b5efb672d7bc0084711dd9ac9050134d860e03424d51beee17d75d",
+  "thresholds": {
+    "0.01": 0.8842793107032776,
+    "0.05": 0.5680260062217712,
+    "0.1": 0.34490957856178284
+  },
+  "columns": [
+    "is_https",
+    "url_length",
+    "num_subdomains",
+    "has_at_symbol",
+    "num_special_chars",
+    "has_suspicious_keywords",
+    "digit_letter_ratio",
+    "entropy",
+    "domain_length",
+    "num_parameters",
+    "num_hyphens_in_domain",
+    "similar_to_brand",
+    "path_length"
+  ],
+  "train_sha256": "8c142af6d1ecb74803e84ed24186ac5e181fb5be4d6a16cd3e1690535a073b60",
+  "validation_sha256": "459855e8cac73e5c94ad6c8f1b1d3fee3a53daf1af7a1493877cd479a2ef1f6c"
+}
