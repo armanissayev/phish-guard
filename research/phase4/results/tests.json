@@ -1,0 +1,80 @@
+{
+  "finished_at": "2026-12-06T19:05:50.732642+00:00",
+  "python": "3.12.6",
+  "suites": [
+    {
+      "suite": "research/tests",
+      "passed": 23,
+      "test_cases": [
+        "test_archived_cohorts",
+        "test_archived_crawl_pairs",
+        "test_frozen_thresholds_on_each_benchmark",
+        "test_full_reports_surface_replay_failures",
+        "test_membership_labels_match_available_evidence",
+        "test_october_cutoff_reused_in_november",
+        "test_overlapping_sample_views",
+        "test_principal_baseline_counts",
+        "test_production_model_hashes",
+        "test_replay_evidence_tracks_independent_failures",
+        "test_supplemental_fits_match_split_manifest",
+        "test_backslash_authority_aliases",
+        "test_bootstrap_keeps_clusters_paired",
+        "test_corrected_split_and_weight_groups",
+        "test_domain",
+        "test_duplicates_and_conflicts",
+        "test_features",
+        "test_isolation_and_seed",
+        "test_metrics",
+        "test_normalization",
+        "test_protocol",
+        "test_threshold_and_tied_budget"
+      ],
+      "failures": 0
+    },
+    {
+      "suite": "research/phase3/tests",
+      "passed": 20,
+      "test_cases": [
+        "test_bootstrap_paired_mixed_label_clusters",
+        "test_calibration_isolation_and_monotonicity",
+        "test_multiple_sources_and_conflicts",
+        "test_temporal_and_holdout_guard",
+        "test_threshold_constraints_ties_and_infeasibility",
+        "test_weights_and_overlap_purge",
+        "test_aliases_and_malformed",
+        "test_domain_partition",
+        "test_scheme_replacement_property",
+        "test_entire_operating_rule_is_pinned",
+        "test_manifest_naming_one_frame_still_checks_other_approved_frames",
+        "test_source_record_cannot_be_reused_or_rebound_across_frames",
+        "test_sources_require_approved_lineage_and_pinned_frame_records",
+        "test_timestamp_after_parsing_and_both_window_bounds",
+        "test_full_file_domain_purge_in_both_modes",
+        "test_old_smoke_cache_requires_global_screening",
+        "test_protocol_groups_enter_worst_recall_only",
+        "test_smoke_quarantines_unsampled_within_and_cross_source_conflicts",
+        "test_source_specific_spelling_and_features"
+      ],
+      "failures": 0
+    },
+    {
+      "suite": "research/phase4/tests",
+      "passed": 9,
+      "test_cases": [
+        "test_impact",
+        "test_paired_mixed_clusters",
+        "test_population_exclusions",
+        "test_threshold_equality_and_ni_boundary",
+        "test_weighted_counts_and_undefined",
+        "test_blinded_disagreement_needs_resolution",
+        "test_manifest_and_evidence_integrity",
+        "test_sealed_end_to_end",
+        "test_window_and_review_separation"
+      ],
+      "failures": 0
+    }
+  ],
+  "tests_passed": 52,
+  "backend_prediction": "passed",
+  "evidence_scope": "engineering, synthetic fixtures and historical data"
+}
