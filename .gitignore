@@ -1,3 +1,13 @@
 node_modules/
 /backend/venv/
 /backend/models/random_forest.joblib
+# Local Phase 2 inputs, working arrays and fitted model binaries
+/research/.venv/
+/research/inputs/
+/research/cache/
+/research/artifacts/*.ubj
+/research/smoke/
+/research/**/__pycache__/
+__pycache__/
+
+/research/protocol_sensitivity/paired_predictions.csv.gz

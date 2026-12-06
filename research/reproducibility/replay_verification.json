@@ -1,0 +1,41 @@
+{
+  "reference_source": "archived raw metadata",
+  "replay_source": "compact verified snapshot",
+  "identical_output_sha256": {
+    "results/baseline_metrics.json": "f5db58e350faaa25d425abd3f0b323303791f0ab4c9e3748a74963ec83e1682c",
+    "reproducibility/phase1_details.json": "d54eae664b2919a4c0eb1ed87c56d7840097d0444b90d83af84c911931a6372c",
+    "reproducibility/phase1_strata.csv": "f5b72d75f97554be55926a481c7be5472ed35b46a24044e7cd523662d2a29399"
+  },
+  "matching_cohort_manifests": 6,
+  "matching_split_manifests": 6,
+  "matching_original_model_hashes": 4,
+  "compact_smoke": {
+    "tests_passed": 23,
+    "fits": 5,
+    "report_generated": true,
+    "validation_cutoffs_recomputed": 30,
+    "external_confusion_matrices_recomputed": 150
+  },
+  "pre_review_revision": "01fcbb23a9f5e56190f81a53319534874395a1c3",
+  "domain_overlap_by_seed": {
+    "42": {
+      "previous_shared_domains": 0,
+      "previous_train_rows_on_shared_domains": 0,
+      "previous_validation_rows_on_shared_domains": 0,
+      "corrected_shared_domains": 0
+    },
+    "123": {
+      "previous_shared_domains": 1,
+      "previous_train_rows_on_shared_domains": 4,
+      "previous_validation_rows_on_shared_domains": 6,
+      "corrected_shared_domains": 0
+    },
+    "2026": {
+      "previous_shared_domains": 1,
+      "previous_train_rows_on_shared_domains": 8,
+      "previous_validation_rows_on_shared_domains": 2,
+      "corrected_shared_domains": 0
+    }
+  },
+  "seed_42_metric_rows_equal_after_membership_relabel": 2596
+}

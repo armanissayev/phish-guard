@@ -1,0 +1,12 @@
+{
+  "sha256": "8d7ed7e6d87d623b87d316be9bba39f4719eb4d797a83867d69b66b71ff1ddd2",
+  "monthly_rows": {
+    "pilot10": 399,
+    "pilot11": 1325,
+    "expanded10": 2430,
+    "expanded11": 3370
+  },
+  "observed_pairs": 1099,
+  "source_manifest": "manifest.json",
+  "encoding": "gzip-compressed JSON of inert strings and capture metadata"
+}

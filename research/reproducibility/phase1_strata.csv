@@ -1,0 +1,84 @@
+dimension,cell,outcome,n
+depth,root,both,9904
+depth,root,candidate_only,3134
+depth,root,neither,766
+depth,root,shipped_only,6197
+depth,1-2,both,4841
+depth,1-2,candidate_only,4175
+depth,1-2,neither,5389
+depth,1-2,shipped_only,3544
+depth,3+,both,1152
+depth,3+,candidate_only,736
+depth,3+,neither,2621
+depth,3+,shipped_only,1052
+length,<=64,both,12062
+length,<=64,candidate_only,7490
+length,<=64,neither,4485
+length,<=64,shipped_only,7417
+length,65-128,both,1357
+length,65-128,candidate_only,386
+length,65-128,neither,3705
+length,65-128,shipped_only,2011
+length,129-256,both,1095
+length,129-256,candidate_only,154
+length,129-256,neither,559
+length,129-256,shipped_only,721
+length,257+,both,1383
+length,257+,candidate_only,15
+length,257+,neither,27
+length,257+,shipped_only,644
+query,absent,both,13057
+query,absent,candidate_only,6731
+query,absent,neither,7841
+query,absent,shipped_only,9427
+query,present,both,2840
+query,present,candidate_only,1314
+query,present,neither,935
+query,present,shipped_only,1366
+scheme,http,both,6010
+scheme,http,candidate_only,28
+scheme,http,neither,599
+scheme,http,shipped_only,3493
+scheme,https,both,9887
+scheme,https,candidate_only,8017
+scheme,https,neither,8177
+scheme,https,shipped_only,7300
+host_group,IP literal,both,245
+host_group,IP literal,candidate_only,7
+host_group,IP literal,neither,2
+host_group,PSL private suffix,both,291
+host_group,PSL private suffix,candidate_only,2
+host_group,PSL private suffix,neither,29
+host_group,PSL private suffix,shipped_only,61
+host_group,other hostname,both,15361
+host_group,other hostname,candidate_only,8036
+host_group,other hostname,neither,8745
+host_group,other hostname,shipped_only,10732
+month,2025-09,both,551
+month,2025-09,candidate_only,894
+month,2025-09,neither,1229
+month,2025-09,shipped_only,384
+month,2025-10,both,10620
+month,2025-10,candidate_only,4925
+month,2025-10,neither,6225
+month,2025-10,shipped_only,7005
+month,2025-11,both,4726
+month,2025-11,candidate_only,2226
+month,2025-11,neither,1322
+month,2025-11,shipped_only,3404
+scheme/path/class,http/False/0,ensemble,249
+scheme/path/class,http/False/0,candidate,56
+scheme/path/class,http/False/1,ensemble,4375
+scheme/path/class,http/False/1,candidate,2031
+scheme/path/class,http/True/0,ensemble,114
+scheme/path/class,http/True/0,candidate,21
+scheme/path/class,http/True/1,ensemble,5128
+scheme/path/class,http/True/1,candidate,4007
+scheme/path/class,https/False/0,ensemble,3532
+scheme/path/class,https/False/0,candidate,3878
+scheme/path/class,https/False/1,ensemble,6214
+scheme/path/class,https/False/1,candidate,8873
+scheme/path/class,https/True/0,ensemble,1126
+scheme/path/class,https/True/0,candidate,1066
+scheme/path/class,https/True/1,ensemble,10973
+scheme/path/class,https/True/1,candidate,9031

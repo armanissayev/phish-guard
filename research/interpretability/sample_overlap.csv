@@ -1,0 +1,11 @@
+first,second,shared_rows
+all,http,21
+all,https,29
+all,phishing,22
+all,benign,23
+http,https,0
+http,phishing,28
+http,benign,1
+https,phishing,7
+https,benign,18
+phishing,benign,0

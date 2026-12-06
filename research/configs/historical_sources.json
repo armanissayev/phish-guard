@@ -1,0 +1,30 @@
+{
+  "files": {
+    "dataset1.csv": "accb2dfbfd3329a8b5cb1b85dcad90314a660c272be755cb45d0f6865014b466",
+    "dataset2.csv": "f760cdb6ef3edfd17783a66baf3d0b8dc62862e14654bda5ca30e4906b378264",
+    "dataset3.csv": "6198d233fb3c74256d721c66a57e8d124339790775f7a1bc1084ed7562a3011b",
+    "dataset4.csv": "8cee26a785e547c6ed88cb677e4e1d92fafed47dad2c2dc2e9462b5f63044eb6",
+    "expanded/benign-10.csv": "a49eae669c6c1623e5e841dbc6ef2387c0a9dccbf50d0f043bdcd328d7b07c2b",
+    "expanded/benign-11.csv": "f854f87c3755dee89bb87353088d2d85a7f9dc698a277ad875c745b853d4223c",
+    "expanded/wide-events-10-0.csv": "16273784f024dbb6c05995c29527cfb6e5781b41756ff18cd0c49d9d2fa085d5",
+    "expanded/wide-events-10-300.csv": "4b9d05cb6bb628c445382d3c0f0f1817843b5a445fe8b242259a64e7e6d92f2c",
+    "expanded/wide-events-11-0.csv": "2659a81862561da8f3ecd6d0177597d3c295e8394151f8f22e5c7dd230d93934",
+    "expanded/wide-events-11-300.csv": "2183fb7f854326ceaa570b84d58d5e069b3448608320e89e289c25bf976ed1e4",
+    "phishtank.csv.gz": "5299b07a9e361efe05604734e7d92703bbb8498151b6ab7307da054dd9aaf6f6",
+    "pilot/benign-10.csv": "699fa0ce6a0a6d03275bdb2568c14f97bae489654ec65b6716a848669ca92e21",
+    "pilot/benign-11.csv": "8a75ff9bb6785b76ee25e36a798cc1e50604a4b745bd09621c84fef1587f9ca7",
+    "test_url_metadata.csv.gz": "ecc1efc3a8207f91b3953546011da5f35bc17907e7ae96ada6beb6635efa6dd7"
+  },
+  "models": {
+    "domain_split_xgboost.ubj": "6701efaa22de0efa826dc7315f6765cb39c06fc47d866d4ae76fcaccee38ba8d",
+    "logistic_regression_model.pkl": "590c29b133a3d0bfcf5168c49c9d594e11c32920c8dd206697c27046385d5442",
+    "svm_model.pkl": "5d7dcaf2f7da6a3e5a5b7af3b364f5d4de7cd24e8cd4422f11b9235e17b19dd3",
+    "xgboost_model.pkl": "70f844311c4db08d8f057a06bc2a0733045bdf781b674120a2a7f1bdeb70b3bc"
+  },
+  "monthly_cohort_hashes": {
+    "pilot10": "bdca019e3a22a08dc0cc57dfdfd71e997128be642c60e87fc1a3f2751b97e8c5",
+    "pilot11": "54a924618ee34b6f99c206fb93b1a4105cfdbb7c153a5cb630acbaba63d1e217",
+    "expanded10": "7a6497d6e6ea9ddf9c35464e8dd5a60dd5a86b2ca35277bb4b93612c5dafe4d6",
+    "expanded11": "e2cf9cfd5cd04714e96326dae67b33116df3e6fb069f0c129184d766e64de0be"
+  }
+}

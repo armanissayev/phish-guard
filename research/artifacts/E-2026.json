@@ -1,0 +1,63 @@
+{
+  "run": {
+    "config": "E",
+    "split_seed": 2026,
+    "columns": [
+      "url_length",
+      "num_subdomains",
+      "has_at_symbol",
+      "num_special_chars",
+      "has_suspicious_keywords",
+      "digit_letter_ratio",
+      "entropy",
+      "domain_length",
+      "num_parameters",
+      "num_hyphens_in_domain",
+      "similar_to_brand",
+      "path_length",
+      "host_label_count",
+      "longest_host_label",
+      "host_digit_count",
+      "host_separator_count",
+      "path_segment_count",
+      "longest_path_segment",
+      "path_digit_count",
+      "path_separator_count",
+      "query_length",
+      "fragment_length",
+      "pct_encoded_count",
+      "explicit_port"
+    ],
+    "parameters": {
+      "n_estimators": 400,
+      "max_depth": 6,
+      "min_child_weight": 16,
+      "learning_rate": 0.06,
+      "subsample": 0.85,
+      "colsample_bytree": 0.9,
+      "reg_lambda": 4,
+      "tree_method": "hist",
+      "eval_metric": "aucpr",
+      "early_stopping_rounds": 35,
+      "n_jobs": 4,
+      "random_state": 42
+    },
+    "weighted": true,
+    "pool_sha256": "b261334e1ec75fe6ef9781ec57220edaee16451a5d25d6551b65c12a771a7c00",
+    "domain_grouping": "canonical web authority v1",
+    "train_indices_sha256": "0590c4909dd22a96ef85d7422ce8fd2a72b71449c2ab597e21778d41453702f8",
+    "validation_indices_sha256": "9a0d24b5c55a4189cbe7b32e63a1a0e876576ded0da9b98f5e5fc3dc8c75b9ba"
+  },
+  "thresholds": {
+    "0.01": 0.8466460704803467,
+    "0.05": 0.563432514667511,
+    "0.1": 0.4447581171989441
+  },
+  "fit_seconds": 25.166603334000683,
+  "process_maxrss_native": 1015562240,
+  "trees": 400,
+  "best_iteration": 399,
+  "validation_aucpr_best": 0.9475894880453213,
+  "bytes": 1240224,
+  "sha256": "c83ca1912e2c46bdb69e8d4c2f2eadac17e5d8022f3fe9f5e30cab85343b1bb8"
+}

@@ -1,0 +1,195 @@
+{
+  "smoke": false,
+  "monthly_source": "archived raw metadata",
+  "source_files": {
+    "dataset1.csv": {
+      "sha256": "accb2dfbfd3329a8b5cb1b85dcad90314a660c272be755cb45d0f6865014b466",
+      "bytes": 32312600
+    },
+    "dataset2.csv": {
+      "sha256": "f760cdb6ef3edfd17783a66baf3d0b8dc62862e14654bda5ca30e4906b378264",
+      "bytes": 34706994
+    },
+    "dataset3.csv": {
+      "sha256": "6198d233fb3c74256d721c66a57e8d124339790775f7a1bc1084ed7562a3011b",
+      "bytes": 4196046
+    },
+    "dataset4.csv": {
+      "sha256": "8cee26a785e547c6ed88cb677e4e1d92fafed47dad2c2dc2e9462b5f63044eb6",
+      "bytes": 48617923
+    },
+    "expanded/benign-10.csv": {
+      "sha256": "a49eae669c6c1623e5e841dbc6ef2387c0a9dccbf50d0f043bdcd328d7b07c2b",
+      "bytes": 200031
+    },
+    "expanded/benign-11.csv": {
+      "sha256": "f854f87c3755dee89bb87353088d2d85a7f9dc698a277ad875c745b853d4223c",
+      "bytes": 194212
+    },
+    "expanded/wide-events-10-0.csv": {
+      "sha256": "16273784f024dbb6c05995c29527cfb6e5781b41756ff18cd0c49d9d2fa085d5",
+      "bytes": 13246936
+    },
+    "expanded/wide-events-10-300.csv": {
+      "sha256": "4b9d05cb6bb628c445382d3c0f0f1817843b5a445fe8b242259a64e7e6d92f2c",
+      "bytes": 15436349
+    },
+    "expanded/wide-events-11-0.csv": {
+      "sha256": "2659a81862561da8f3ecd6d0177597d3c295e8394151f8f22e5c7dd230d93934",
+      "bytes": 11395765
+    },
+    "expanded/wide-events-11-300.csv": {
+      "sha256": "2183fb7f854326ceaa570b84d58d5e069b3448608320e89e289c25bf976ed1e4",
+      "bytes": 19562751
+    },
+    "phishtank.csv.gz": {
+      "sha256": "5299b07a9e361efe05604734e7d92703bbb8498151b6ab7307da054dd9aaf6f6",
+      "bytes": 1512502
+    },
+    "pilot/benign-10.csv": {
+      "sha256": "699fa0ce6a0a6d03275bdb2568c14f97bae489654ec65b6716a848669ca92e21",
+      "bytes": 10362
+    },
+    "pilot/benign-11.csv": {
+      "sha256": "8a75ff9bb6785b76ee25e36a798cc1e50604a4b745bd09621c84fef1587f9ca7",
+      "bytes": 9396
+    },
+    "test_url_metadata.csv.gz": {
+      "sha256": "ecc1efc3a8207f91b3953546011da5f35bc17907e7ae96ada6beb6635efa6dd7",
+      "bytes": 13849259
+    }
+  },
+  "cohorts": {
+    "pool": {
+      "rows": 1297225,
+      "domains": 344142,
+      "phishing": 524975,
+      "benign": 772250,
+      "ordered_membership_sha256": "b261334e1ec75fe6ef9781ec57220edaee16451a5d25d6551b65c12a771a7c00",
+      "full_cleaning": {
+        "input": 1876339,
+        "duplicates": 577086,
+        "invalid": 1998,
+        "conflicting_keys": 15
+      }
+    },
+    "phresh": {
+      "rows": 95969,
+      "domains": 58952,
+      "phishing": 43511,
+      "benign": 52458,
+      "ordered_membership_sha256": "eaa39570ef29636e353c80d3ed1b9575710069d414eab5f32ce4a8305e7a1d78",
+      "full_cleaning": {
+        "input": 168060,
+        "invalid": 1552,
+        "duplicates": 23
+      },
+      "excluded_train_overlap": 70516
+    },
+    "pilot10": {
+      "rows": 399,
+      "domains": 399,
+      "phishing": 325,
+      "benign": 74,
+      "ordered_membership_sha256": "5c2e8070e963e692eb676b54fd025c761575de5445cd02ce4c96a27bb7ee1742",
+      "historical_cohort_sha256": "bdca019e3a22a08dc0cc57dfdfd71e997128be642c60e87fc1a3f2751b97e8c5"
+    },
+    "pilot11": {
+      "rows": 1325,
+      "domains": 1325,
+      "phishing": 1265,
+      "benign": 60,
+      "ordered_membership_sha256": "b520b22efc452f658e406b37e810155c689903b5cb839f784cebbffb574d08dc",
+      "historical_cohort_sha256": "54a924618ee34b6f99c206fb93b1a4105cfdbb7c153a5cb630acbaba63d1e217"
+    },
+    "expanded10": {
+      "rows": 2430,
+      "domains": 1001,
+      "phishing": 325,
+      "benign": 2105,
+      "ordered_membership_sha256": "b6fc83654364fb9bf2f49e059a8df42e76df206020103b0c66cd4dd0751fd010",
+      "historical_cohort_sha256": "7a6497d6e6ea9ddf9c35464e8dd5a60dd5a86b2ca35277bb4b93612c5dafe4d6"
+    },
+    "expanded11": {
+      "rows": 3370,
+      "domains": 1920,
+      "phishing": 1265,
+      "benign": 2105,
+      "ordered_membership_sha256": "d2a1c65dae39e3e27cd2a8c574253cbd91b6655aec1bced709a6b6a6cf6c8186",
+      "historical_cohort_sha256": "e2cf9cfd5cd04714e96326dae67b33116df3e6fb069f0c129184d766e64de0be"
+    }
+  },
+  "splits": {
+    "42/train": {
+      "rows": 1056363,
+      "domains": 275313,
+      "canonical_domains": 275312,
+      "classes": {
+        "legitimate": 630642,
+        "phishing": 425721
+      },
+      "indices_sha256": "e88235854c52367d476d1593e7754a10c66551d777713a4614146509b12f5379"
+    },
+    "42/validation": {
+      "rows": 240862,
+      "domains": 68829,
+      "canonical_domains": 68829,
+      "classes": {
+        "legitimate": 141608,
+        "phishing": 99254
+      },
+      "indices_sha256": "c5952c2996df462b25fd19ae59e27ab7198103cdd862eee1f53b76be0c686f7b"
+    },
+    "123/train": {
+      "rows": 1078841,
+      "domains": 275312,
+      "canonical_domains": 275312,
+      "classes": {
+        "legitimate": 653962,
+        "phishing": 424879
+      },
+      "indices_sha256": "aa2476b2ef440c94631847268c6d37978eda5bde0c240f24bb4d07c6daa428c3"
+    },
+    "123/validation": {
+      "rows": 218384,
+      "domains": 68829,
+      "canonical_domains": 68829,
+      "classes": {
+        "legitimate": 118288,
+        "phishing": 100096
+      },
+      "indices_sha256": "2d50c264392cf2b6c34810ef7ecd7036d05fc88bbebc3c041ed47bb371816bbc"
+    },
+    "2026/train": {
+      "rows": 993412,
+      "domains": 275312,
+      "canonical_domains": 275312,
+      "classes": {
+        "legitimate": 567955,
+        "phishing": 425457
+      },
+      "indices_sha256": "0590c4909dd22a96ef85d7422ce8fd2a72b71449c2ab597e21778d41453702f8"
+    },
+    "2026/validation": {
+      "rows": 303813,
+      "domains": 68829,
+      "canonical_domains": 68829,
+      "classes": {
+        "legitimate": 204295,
+        "phishing": 99518
+      },
+      "indices_sha256": "9a0d24b5c55a4189cbe7b32e63a1a0e876576ded0da9b98f5e5fc3dc8c75b9ba"
+    }
+  },
+  "reference_domains": 344191,
+  "reference_plus_phresh_domains": 403518,
+  "canonical_reference_domains": 344191,
+  "split_algorithm": "GroupShuffleSplit, 20% of groups, bundled ICANN PSL. Seed 42 retains historical assignment and weights. Supplemental seeds group and weight by canonical web authority. All splits and external exclusions are checked for backslash aliases.",
+  "filters": "See research/REPRODUCIBILITY.md and prepare.py for exact selection and source revisions.",
+  "models": {
+    "domain_split_xgboost.ubj": "6701efaa22de0efa826dc7315f6765cb39c06fc47d866d4ae76fcaccee38ba8d",
+    "logistic_regression_model.pkl": "590c29b133a3d0bfcf5168c49c9d594e11c32920c8dd206697c27046385d5442",
+    "svm_model.pkl": "5d7dcaf2f7da6a3e5a5b7af3b364f5d4de7cd24e8cd4422f11b9235e17b19dd3",
+    "xgboost_model.pkl": "70f844311c4db08d8f057a06bc2a0733045bdf781b674120a2a7f1bdeb70b3bc"
+  }
+}
