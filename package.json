@@ -4,8 +4,8 @@
   "description": "A simple web application to detect phishing URLs",
   "main": "index.js",
   "scripts": {
-    "start": "http-server frontend -p 3000 -c-1",
-    "dev": "http-server frontend -p 3000 -c-1 --cors"
+    "start": "http-server frontend -a 127.0.0.1 -p 3000 -c-1 --proxy http://127.0.0.1:8000",
+    "dev": "npm start"
   },
   "keywords": [
     "phishing",
