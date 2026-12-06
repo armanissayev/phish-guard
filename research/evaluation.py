@@ -5,8 +5,8 @@ import numpy as np
 import pandas as pd
 from xgboost import XGBClassifier
 
-from common import (BUDGETS, COHORTS, HISTORICAL, ROOT, SHIPPED, load_data,
-                    read_json, separated, split, write_json)
+from common import (BUDGETS, COHORTS, HISTORICAL, ROOT, SHIPPED, ablation_split, indices_digest,
+                    isolation_groups, load_data, read_json, separated, write_json)
 from features import feature_frame
 from models import cap, freeze, legacy_predictions, metrics, original_models, ranking
 
@@ -45,7 +45,18 @@ def bootstrap(domains, y, a, b, replicates=10000, seed=42):
     return intervals
 
 
-def strata(meta, x):
+def training_membership(cohort, model, smoke):
+    if cohort != 'validation':
+        return 'outside_four_source_files'
+    if model in SHIPPED or model == 'ensemble':
+        return 'shipped_training_membership_unknown'
+    if model == 'candidate' and smoke:
+        # The archived candidate used the full pool's historical split.
+        return 'archived_candidate_membership_unverified'
+    return 'held_out_from_fit'
+
+
+def strata(meta, x, membership):
     yield 'all', np.ones(len(meta), dtype=bool)
     mask = np.zeros(len(meta), dtype=bool)
     for scheme in ('http','https'):
@@ -58,24 +69,34 @@ def strata(meta, x):
         yield scheme + '_all', (meta.scheme == scheme).to_numpy()
     yield 'short_le64', (x.url_length <= 64).to_numpy()
     yield 'long_gt64', (x.url_length > 64).to_numpy()
-    yield 'unseen_available_training', np.ones(len(meta), dtype=bool)
+    yield membership, np.ones(len(meta), dtype=bool)
 
 
 def evaluate(out, seeds, smoke=False):
     old, stored = original_models()
     pool, xpool = load_data(out, 'pool')
+    recorded = pool.domain.to_numpy()
+    canonical = isolation_groups(pool.url, recorded)
     rows, intervals, latency = [], [], []
     for seed in seeds:
-        tr, va = split(pool.domain.to_numpy(), seed)
-        training = set(pool.domain.iloc[tr])
+        tr, va, _ = ablation_split(recorded, canonical, seed)
+        training = set(canonical[tr])
         fitted = ablations(out, seed)
+        if seed != 42:
+            train_hash, validation_hash = indices_digest(tr), indices_digest(va)
+            for name, (_, info) in fitted.items():
+                run = info['run']
+                if (run.get('train_indices_sha256'), run.get('validation_indices_sha256')) != (train_hash, validation_hash):
+                    raise ValueError(f'{name}-{seed} requires a fit on the corrected domain split')
         thresholds = {}
         for cohort in ['validation', *COHORTS]:
             if cohort == 'validation':
                 meta, x = pool.iloc[va], xpool.iloc[va]
+                cohort_domains = canonical[va]
             else:
                 meta, x = load_data(out, cohort)
-            separated(meta.domain, training)
+                cohort_domains = isolation_groups(meta.url, meta.domain)
+            separated(cohort_domains, training)
             y = meta.y.to_numpy()
             old_scores = None
             if seed == 42 or cohort != 'validation':
@@ -100,11 +121,13 @@ def evaluate(out, seeds, smoke=False):
                     rules.append(('external_matched_to_native_ensemble', None, cap(y,s,ensemble_fp)))
                 if name == 'ensemble':
                     rules.append(('production', None, None))
-                for group, mask in strata(meta,x):
+                membership = training_membership(cohort, name, smoke)
+                for group, mask in strata(meta, x, membership):
                     rank = ranking(y[mask],s[mask])
                     for rule,b,cut in rules:
                         pred = native if cut is None else s >= cut
-                        rows.append(dict(seed=seed,cohort=cohort,model=name,group=group,policy=rule,
+                        rows.append(dict(seed=seed,cohort=cohort,model=name,group=group,
+                                         training_membership=membership,policy=rule,
                                          validation_fpr_budget=b,threshold=cut,**metrics(y[mask],pred[mask]),**rank))
             if seed == 42 and cohort in ('phresh','expanded11','validation'):
                 pred = {name: s >= thresholds[name]['0.05'] for name,s in scores.items()}
@@ -120,7 +143,7 @@ def evaluate(out, seeds, smoke=False):
                         delta = {k+'_delta': right[k]-left[k] if None not in (left[k],right[k]) else None
                                  for k in ('precision','recall','fpr')}
                         intervals.append(dict(policy='validation_frozen',cohort=cohort,group=group,left=a,right=b,replicates=nrep,seed=42,
-                            **delta,**bootstrap(meta.domain[mask],y[mask],pred[a][mask],pred[b][mask],nrep)))
+                            **delta,**bootstrap(cohort_domains[mask],y[mask],pred[a][mask],pred[b][mask],nrep)))
                 if cohort != 'validation':
                     matched = {k:s >= cap(y,s,ensemble_fp) for k,s in scores.items()}
                     matched['ensemble_native'] = native
@@ -130,7 +153,7 @@ def evaluate(out, seeds, smoke=False):
                                  if None not in (right[k],left[k])}
                         intervals.append(dict(policy='external_matched_to_native_ensemble',
                             cohort=cohort,group='all',left=a,right=b,replicates=nrep,seed=42,**delta,
-                            **bootstrap(meta.domain,y,matched[a],matched[b],nrep)))
+                            **bootstrap(cohort_domains,y,matched[a],matched[b],nrep)))
             if seed == 42 and cohort == 'expanded11':
                 # Warm, batched, already-extracted features. Per-row amortized latency.
                 k = min(1024,len(x))

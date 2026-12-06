@@ -42,18 +42,20 @@ The follow-up excludes the explicit flag in E while retaining the remaining 24 p
 
 ### Variation across domain splits
 
+Seed 42 retains its historical grouping and weights. For seeds 123 and 2026, backslashes in web URLs are treated as path separators when assigning domains and computing training weights. All three splits were checked for overlap using these canonical domains.
+
 | Model | Cohort | Recall min–max | FPR min–max |
 | --- | --- | --- | --- |
-| A | expanded11 | 87.04%–89.49% | 44.70%–48.31% |
-| A | phresh | 73.80%–80.23% | 24.88%–27.24% |
-| B | expanded11 | 94.86%–95.89% | 49.69%–52.78% |
-| B | phresh | 79.97%–82.20% | 23.94%–26.43% |
-| C | expanded11 | 85.69%–88.85% | 40.52%–45.70% |
-| C | phresh | 70.12%–78.01% | 26.13%–28.54% |
-| D | expanded11 | 94.23%–95.10% | 47.03%–50.50% |
-| D | phresh | 76.18%–78.01% | 24.36%–26.18% |
-| E | expanded11 | 93.99%–95.10% | 41.62%–46.79% |
-| E | phresh | 77.69%–81.08% | 28.91%–31.49% |
+| A | expanded11 | 88.06%–90.12% | 46.37%–50.12% |
+| A | phresh | 77.57%–80.88% | 26.38%–28.25% |
+| B | expanded11 | 94.94%–96.05% | 51.21%–55.96% |
+| B | phresh | 81.08%–85.62% | 25.17%–28.25% |
+| C | expanded11 | 86.64%–89.41% | 41.52%–46.98% |
+| C | phresh | 71.48%–80.10% | 26.70%–29.72% |
+| D | expanded11 | 94.23%–94.78% | 47.13%–51.26% |
+| D | phresh | 76.67%–78.59% | 24.31%–26.17% |
+| E | expanded11 | 94.31%–95.02% | 42.52%–45.94% |
+| E | phresh | 78.69%–82.16% | 29.14%–31.23% |
 
 ### Secondary comparison using external labels
 
@@ -70,8 +72,8 @@ The follow-up excludes the explicit flag in E while retaining the remaining 24 p
 | candidate | 55.03% / 9.57% | 87.43% / 32.92% |
 | ensemble | 61.34% / 9.57% | 60.08% / 32.92% |
 
-Tied scores can leave fewer false positives than the native ensemble budget. The secondary cutoffs are specific to each benchmark. The primary thresholds were written before scoring those benchmarks. Full results include confusion matrices, F1, FNR, AP, ROC-AUC and the 1%, 5% and 10% validation budgets, including other paths, length ≤64 and >64, and domains outside known training groups. The unseen-domain row equals the overall row because of cohort construction. [Full metric table](results/ablation_metrics.csv) · [Paired intervals](results/paired_intervals.csv)
+Tied scores can leave fewer false positives than the native ensemble budget. The secondary cutoffs are specific to each benchmark. Each primary cutoff used only internal validation labels and scores and was applied unchanged to all five external cohorts. The historical audit had already scored these benchmarks. Full results include confusion matrices, F1, FNR, AP, ROC-AUC and length and path slices for each budget. The membership column identifies internal validation domains held out from each research fit and the saved candidate fit. Internal membership is unknown for the three shipped classifiers and their ensemble. External domains were excluded against all four available source files. [Full metric table](results/ablation_metrics.csv) · [Paired intervals](results/paired_intervals.csv)
 
 ### Computation
 
-15 fits used 462.7 cumulative fit-seconds. The training process recorded a high-water resident set of 0.88 GiB on macOS. Timings include model fitting and validation monitoring. They exclude extraction and separate analysis processes. Some analysis ran concurrently. Historical fit times are unavailable. Inference latency is the median of seven warm calls on batches of 1,024 pre-extracted rows. It excludes URL parsing, network and API overhead. [Training and inference costs](results/costs.csv) · [Full recipes](configs/ablation.json) · [Per-fit measurements](artifacts/)
+15 fits used 369.7 cumulative fit-seconds. The training process recorded a high-water resident set of 0.95 GiB on macOS. Timings include model fitting and validation monitoring. They exclude extraction and separate analysis processes. Some analysis ran concurrently. Historical fit times are unavailable. Inference latency is the median of seven warm calls on batches of 1,024 pre-extracted rows. It excludes URL parsing, network and API overhead. [Training and inference costs](results/costs.csv) · [Full recipes](configs/ablation.json) · [Per-fit measurements](artifacts/)

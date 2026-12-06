@@ -2,7 +2,7 @@
 
 ## 1. Abstract
 
-Removing the explicit HTTPS indicator lowered the false-positive rate on benign HTTP URLs by 28.61 percentage points on PhreshPhish and 31.83 points on expanded November. The overall FPR fell from 47.51% to 42.52% in November and rose from 24.71% to 29.14% on PhreshPhish. The cohorts give different answers about the cost of addressing HTTP false alarms. All 18 historical operating points reproduced. [Full performance table](research/results/ablation_metrics.csv) · [Paired domain intervals](research/results/paired_intervals.csv)
+Removing the explicit HTTPS indicator lowered the false-positive rate on benign HTTP URLs by 28.61 percentage points on PhreshPhish and 31.83 points on expanded November. The overall FPR fell from 47.51% to 42.52% in November and rose from 24.71% to 29.14% on PhreshPhish. The cohorts give different answers about the cost of addressing HTTP false alarms. 18 of 18 historical confusion matrices matched exactly. Seed-42 D is byte-identical to the archived candidate. [Full performance table](research/results/ablation_metrics.csv) · [Paired domain intervals](research/results/paired_intervals.csv)
 
 ## 2. Research motivation
 
@@ -16,11 +16,11 @@ We tested whether historical measurements reproduce (RQ1), whether protocol domi
 
 The four bundled files were cleaned in their original order. Normalized keys standardize hostnames, default ports and empty paths and ignore fragments. Conflicting keys were removed. The lexical features use the retained original URL string. Candidate labels encode phishing as 1. The shipped models encode phishing as 0. The production ensemble takes the highest-confidence component verdict, breaking ties in XGBoost, SVM and logistic order.
 
-Seed 42 held out 20% of registrable domain groups. Splits 123 and 2026 varied domain assignment with estimator randomness held fixed. A–E use the same XGBoost parameters, validation monitoring and training budget. Each model's cutoff maximizes recall within 1%, 5% or 10% validation FPR, retaining the highest threshold among equal-recall choices. External evaluation uses the saved cutoffs. Descriptive matched comparisons separately cap the number of external false positives at the native ensemble's count, respecting score ties. AP is the stepwise sum of precision weighted by increments in recall. XGBoost's validation aucpr is its separate training-monitor metric. [Training configuration](research/configs/ablation.json) · [Cohort and split manifest](research/reproducibility/manifest.json)
+Seed 42 held out 20% of registrable domain groups. Seed 42 retains the original grouping and training weights. Splits 123 and 2026 grouped and weighted backslash URL spellings under their canonical host, with estimator randomness held fixed. Each split was checked for canonical domain overlap. A–E use the same XGBoost parameters, validation monitoring and training budget. Each model's cutoff maximizes recall within 1%, 5% or 10% validation FPR, retaining the highest threshold among equal-recall choices. Each primary cutoff uses internal validation labels and scores only and is applied unchanged to each external cohort. Phase 1 and the historical replay had already examined those cohorts. Descriptive matched comparisons separately cap the number of external false positives at the native ensemble's count, respecting score ties. AP is the stepwise sum of precision weighted by increments in recall. XGBoost's validation aucpr is its separate training-monitor metric. [Training configuration](research/configs/ablation.json) · [Cohort and split manifest](research/reproducibility/manifest.json)
 
 ## 5. Reproducibility audit
 
-**RQ1 was supported for artifact scoring and candidate retraining.** Rescoring reproduced 18/18 published confusion matrices exactly. Seed-42 D reproduced all 400 trees, the historical cutoff 0.56279343 and the archived candidate's SHA-256. The original ensemble and standalone XGBoost had expanded November recalls of 60.08% and 61.42% with the historical October-frozen XGBoost cutoff. Their paired recall difference included zero. The original shipped fitting datasets and configurations could only be traced to the available files and binaries. [Full replay and provenance](research/REPRODUCIBILITY.md)
+**RQ1 was supported for historical scoring and candidate reconstruction.** 18 of 18 historical confusion matrices matched exactly. Seed-42 D is byte-identical to the archived candidate. The original ensemble and standalone XGBoost had expanded November recalls of 60.08% and 61.42% when XGBoost used the cutoff selected from October labels. This was a retrospective comparison. The expanded quotas used both months, and the benign-domain exclusions used the full feed snapshot. Their paired recall difference included zero. The original shipped fitting datasets and configurations could only be traced to the available files and binaries. [Full replay and provenance](research/REPRODUCIBILITY.md)
 
 ## 6. Dataset distribution analysis
 
@@ -36,7 +36,7 @@ Explicit HTTP occurred in 28.59% of phishing training rows and 2.57% of benign t
 
 ## 9. Ablation study
 
-Each row uses the cutoff frozen at 5% internal-validation FPR, except the labeled production rule. P and R denote precision and recall. November denotes the expanded cohort. The October-frozen historical XGBoost operating point is reported separately in Section 5.
+Each row uses the cutoff frozen at 5% internal-validation FPR, except the labeled production rule. P and R denote precision and recall. November denotes the expanded cohort. The historical XGBoost operating point selected using October labels is reported separately in Section 5.
 
 | Model | Configuration | Phresh P | Phresh R | Phresh FPR | Nov P | Nov R | Nov FPR |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -79,16 +79,16 @@ The following ranges describe 3 evaluated domain splits per configuration. A pop
 
 | Model | Cohort | Recall min–max | FPR min–max |
 | --- | --- | --- | --- |
-| A | expanded11 | 87.04%–89.49% | 44.70%–48.31% |
-| A | phresh | 73.80%–80.23% | 24.88%–27.24% |
-| B | expanded11 | 94.86%–95.89% | 49.69%–52.78% |
-| B | phresh | 79.97%–82.20% | 23.94%–26.43% |
-| C | expanded11 | 85.69%–88.85% | 40.52%–45.70% |
-| C | phresh | 70.12%–78.01% | 26.13%–28.54% |
-| D | expanded11 | 94.23%–95.10% | 47.03%–50.50% |
-| D | phresh | 76.18%–78.01% | 24.36%–26.18% |
-| E | expanded11 | 93.99%–95.10% | 41.62%–46.79% |
-| E | phresh | 77.69%–81.08% | 28.91%–31.49% |
+| A | expanded11 | 88.06%–90.12% | 46.37%–50.12% |
+| A | phresh | 77.57%–80.88% | 26.38%–28.25% |
+| B | expanded11 | 94.94%–96.05% | 51.21%–55.96% |
+| B | phresh | 81.08%–85.62% | 25.17%–28.25% |
+| C | expanded11 | 86.64%–89.41% | 41.52%–46.98% |
+| C | phresh | 71.48%–80.10% | 26.70%–29.72% |
+| D | expanded11 | 94.23%–94.78% | 47.13%–51.26% |
+| D | phresh | 76.67%–78.59% | 24.31%–26.17% |
+| E | expanded11 | 94.31%–95.02% | 42.52%–45.94% |
+| E | phresh | 78.69%–82.16% | 29.14%–31.23% |
 
 ## 11. Discussion
 
@@ -96,17 +96,17 @@ Eliminating the explicit protocol flag greatly reduced changes caused by rewriti
 
 ## 12. Threats to validity
 
-The external cohorts were examined in Phase 1. Ranked crawl domains supply presumed-benign labels, and the phishing feed selects records still online at snapshot time. Pilot and expanded samples share positives. Validation controls both stopping and the internal cutoff. Shipped-model training membership is only partially known. Multiplicity across models, slices and metrics makes individual intervals exploratory. Subgroup composition, source formatting and sampling dates vary together.
+The external cohorts were examined in Phase 1. Ranked crawl domains supply presumed-benign labels, and the phishing feed selects records still online at snapshot time. Pilot and expanded samples share positives. Validation controls both stopping and the internal cutoff. External domains were excluded against the four available source files. Original fitting membership on internal validation is unknown for the shipped classifiers and their ensemble. Multiplicity across models, slices and metrics makes individual intervals exploratory. Subgroup composition, source formatting and sampling dates vary together.
 
 ## 13. Limitations
 
-Original shipped training times and full fitting manifests remain unavailable. Batched inference excludes parsing and server overhead. SHAP and permutation results depend on samples and feature dependencies. The indirect score effect is conditional on changing the flag first. Fit timing and peak resident memory describe this host and the measured training process. 15 fits took 462.7 cumulative fit-seconds and reached 0.88 GiB process high-water RSS. [Cost measurements](research/results/costs.csv)
+Original shipped training times and full fitting manifests remain unavailable. Batched inference excludes parsing and server overhead. SHAP and permutation results depend on samples and feature dependencies. The indirect score effect is conditional on changing the flag first. Fit timing and peak resident memory describe this host and the measured training process. 15 fits took 369.7 cumulative fit-seconds and reached 0.95 GiB process high-water RSS. [Cost measurements](research/results/costs.csv)
 
-15 automated tests passed. The existing backend prediction check passed. All 256 sampled ensemble verdicts and winning components agreed with the production entry point. [Quality checks](research/reproducibility/qa.json)
+23 automated tests passed. The existing backend prediction check passed. All 256 sampled ensemble verdicts and winning components agreed with the production entry point. [Quality checks](research/reproducibility/qa.json)
 
 ## 14. Conclusions
 
-The original results can be replayed, and the candidate can be reconstructed exactly. Model dependence on the HTTPS flag is observable in both paired strings and saved crawl metadata. Additional structural features improved recall in the primary comparisons. Neither domain weighting nor removing the explicit protocol feature delivered uniform external gains. The shipped ensemble remains in production.
+18 of 18 historical confusion matrices matched exactly. Seed-42 D is byte-identical to the archived candidate. Model dependence on the HTTPS flag is observable in both paired strings and saved crawl metadata. Additional structural features improved recall in the primary comparisons. Neither domain weighting nor removing the explicit protocol feature delivered uniform external gains. The shipped ensemble remains in production.
 
 ## 15. Proposed next experiments
 

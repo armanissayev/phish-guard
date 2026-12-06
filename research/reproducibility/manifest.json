@@ -123,6 +123,7 @@
     "42/train": {
       "rows": 1056363,
       "domains": 275313,
+      "canonical_domains": 275312,
       "classes": {
         "legitimate": 630642,
         "phishing": 425721
@@ -132,6 +133,7 @@
     "42/validation": {
       "rows": 240862,
       "domains": 68829,
+      "canonical_domains": 68829,
       "classes": {
         "legitimate": 141608,
         "phishing": 99254
@@ -139,45 +141,50 @@
       "indices_sha256": "c5952c2996df462b25fd19ae59e27ab7198103cdd862eee1f53b76be0c686f7b"
     },
     "123/train": {
-      "rows": 1049437,
-      "domains": 275313,
+      "rows": 1078841,
+      "domains": 275312,
+      "canonical_domains": 275312,
       "classes": {
-        "legitimate": 626873,
-        "phishing": 422564
+        "legitimate": 653962,
+        "phishing": 424879
       },
-      "indices_sha256": "041285ffde2dbaa10c192ea075232e961a2a3adf26c220fd14a91107a60a70da"
+      "indices_sha256": "aa2476b2ef440c94631847268c6d37978eda5bde0c240f24bb4d07c6daa428c3"
     },
     "123/validation": {
-      "rows": 247788,
+      "rows": 218384,
       "domains": 68829,
+      "canonical_domains": 68829,
       "classes": {
-        "legitimate": 145377,
-        "phishing": 102411
+        "legitimate": 118288,
+        "phishing": 100096
       },
-      "indices_sha256": "f457eea3f9b22b0fb3be28fbf0e30410aa60aa148198aeae9bf8057321a3098c"
+      "indices_sha256": "2d50c264392cf2b6c34810ef7ecd7036d05fc88bbebc3c041ed47bb371816bbc"
     },
     "2026/train": {
-      "rows": 1047253,
-      "domains": 275313,
+      "rows": 993412,
+      "domains": 275312,
+      "canonical_domains": 275312,
       "classes": {
-        "legitimate": 626162,
-        "phishing": 421091
+        "legitimate": 567955,
+        "phishing": 425457
       },
-      "indices_sha256": "dc7c3d826ac3e73ff98a69a159b90a6d66a783301f012ac6ca910da9be98b33a"
+      "indices_sha256": "0590c4909dd22a96ef85d7422ce8fd2a72b71449c2ab597e21778d41453702f8"
     },
     "2026/validation": {
-      "rows": 249972,
+      "rows": 303813,
       "domains": 68829,
+      "canonical_domains": 68829,
       "classes": {
-        "legitimate": 146088,
-        "phishing": 103884
+        "legitimate": 204295,
+        "phishing": 99518
       },
-      "indices_sha256": "45ae0bf8c90ec07867e36c1a678ba6e5def074c309f3e4fce66ae08e34655804"
+      "indices_sha256": "9a0d24b5c55a4189cbe7b32e63a1a0e876576ded0da9b98f5e5fc3dc8c75b9ba"
     }
   },
   "reference_domains": 344191,
   "reference_plus_phresh_domains": 403518,
-  "split_algorithm": "GroupShuffleSplit, 20% of registrable domain groups, bundled ICANN PSL",
+  "canonical_reference_domains": 344191,
+  "split_algorithm": "GroupShuffleSplit, 20% of groups, bundled ICANN PSL. Seed 42 retains historical assignment and weights. Supplemental seeds group and weight by canonical web authority. All splits and external exclusions are checked for backslash aliases.",
   "filters": "See research/REPRODUCIBILITY.md and prepare.py for exact selection and source revisions.",
   "models": {
     "domain_split_xgboost.ubj": "6701efaa22de0efa826dc7315f6765cb39c06fc47d866d4ae76fcaccee38ba8d",

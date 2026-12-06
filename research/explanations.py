@@ -10,19 +10,27 @@ from features import feature_frame
 from models import legacy_predictions, original_models
 
 
-def interpret(out, smoke=False):
-    import matplotlib.pyplot as plt
-    import shap
-    models, cutoff = original_models()
-    meta, x = load_data(out, 'phresh')
-    # Simple random sample for global estimates. Separate full-cohort stratified samples for subgroups.
+def sample_views(meta, smoke=False):
+    """Draw each view from eligible row indices. A row can belong to several views."""
     subsets = {'all': sample_indices(len(meta), 250 if smoke else 2048)}
     for key, selection in [('http',meta.scheme == 'http'), ('https',meta.scheme == 'https'),
                            ('phishing',meta.y == 1), ('benign',meta.y == 0)]:
         ids = np.flatnonzero(selection)
         subsets[key] = ids[sample_indices(len(ids), 150 if smoke else 1024)]
+    return subsets
+
+
+def interpret(out, smoke=False):
+    import matplotlib.pyplot as plt
+    import shap
+    models, cutoff = original_models()
+    meta, x = load_data(out, 'phresh')
+    subsets = sample_views(meta, smoke)
     importance, local, disagreement, selections, local_checks = [], [], [], [], []
     folder = out/'interpretability'
+    overlaps = [(a, b, len(np.intersect1d(subsets[a], subsets[b])))
+                for a, b in itertools.combinations(subsets, 2)]
+    pd.DataFrame(overlaps, columns=['first','second','shared_rows']).to_csv(folder/'sample_overlap.csv', index=False)
     for group, ids in subsets.items():
         data = x.iloc[ids].reset_index(drop=True)
         raw = feature_frame(meta.url.iloc[ids])

@@ -4,6 +4,7 @@ import os
 import numpy as np
 import pandas as pd
 
+from audit import REFERENCE
 from common import ROOT, SHIPPED, read_json
 from evaluation import COMPARISONS
 
@@ -24,6 +25,22 @@ def save(out, name, title, body):
     (out/name).write_text(f'# {title}\n\n{body.strip()}\n')
 
 
+def replay_evidence(audit, retrained_sha, archived_sha):
+    counts_match = {key: [audit.get(key, {}).get(k) for k in ('tp','fp','tn','fn')] == expected
+                    for key, expected in REFERENCE.items()}
+    count_result = f'{sum(counts_match.values())} of {len(REFERENCE)} historical confusion matrices matched exactly.'
+    same_model = retrained_sha == archived_sha
+    model_result = ('Seed-42 D is byte-identical to the archived candidate.' if same_model else
+                    'Seed-42 D has a different SHA-256 from the archived candidate.')
+    if all(counts_match.values()) and same_model:
+        verdict = 'RQ1 was supported for historical scoring and candidate reconstruction.'
+    elif any(counts_match.values()) or same_model:
+        verdict = 'RQ1 was only partially supported.'
+    else:
+        verdict = 'RQ1 was unsupported on this run.'
+    return counts_match, count_result, model_result, verdict
+
+
 def report(out):
     results=out/'results'
     audit=read_json(results/'baseline_metrics.json')
@@ -39,10 +56,12 @@ def report(out):
     ci=pd.read_csv(results/'paired_intervals.csv')
     if 'policy' in ci:
         ci=ci[ci.policy=='validation_frozen']
-    equal=sum(m['exact_match'] is True for m in audit.values())
+    d=read_json(out/'artifacts/D-42.json')
+    matches, count_result, model_result, verdict = replay_evidence(
+        audit, d['sha256'], manifest['models']['domain_split_xgboost.ubj'])
     if manifest['smoke']:
         save(out,'REPORT_PHASE_2.md','Phase 2 smoke run',
-             f"The pipeline produced {len(measures):,} stratified metric rows, {len(imp):,} importance estimates and {len(paired):,} paired summary rows using sampled training data and a reduced training budget. Exact historical matches on these inputs: {equal}/{len(audit)}. The full research conclusions use the full-data run.")
+             f"The pipeline produced {len(measures):,} stratified metric rows, {len(imp):,} importance estimates and {len(paired):,} paired summary rows using sampled training data and a reduced training budget. {count_result} The full research conclusions use the full-data run.")
         return
     def row(frame,cohort,model):
         return frame[(frame.cohort==cohort)&(frame.model==model)].iloc[0]
@@ -60,21 +79,19 @@ def report(out):
     fit=[read_json(out/'artifacts'/f'{name}-{int(seed)}.json') for seed in measures.seed.unique() for name in 'ABCDE']
     nseeds=measures.seed.nunique()
     cohort=manifest['cohorts']
-    d=read_json(out/'artifacts/D-42.json')
-    copy_status=('byte-identical' if d['sha256']==manifest['models']['domain_split_xgboost.ubj'] else 'different')
     november_ci=read_json(out/'reproducibility/phase1_details.json')['november_ci_pp']
     mt=table(['Cohort / classifier / cutoff','TP','FP','TN','FN','Precision','Recall','FPR','Counts match'],
              [[key,*[v[k] for k in ('tp','fp','tn','fn')],*[pct(v[k]) for k in ('precision','recall','fpr')],
-               'yes' if v['exact_match'] else 'no'] for key,v in audit.items()])
-    audit_text=f"""All {equal} of {len(audit)} published operating-point confusion matrices matched at integer precision. Rates calculated from the same integers agree at the historical display precision (0.005 percentage points for two-decimal rates). Four reconstructed October/November cohort hashes match the earlier run. The expanded November paired intervals for the October-frozen XGBoost minus the ensemble were [{november_ci[0][0]:.2f}, {november_ci[1][0]:+.2f}] points for precision, [{november_ci[0][1]:.2f}, {november_ci[1][1]:+.2f}] for recall and [{november_ci[0][2]:.2f}, {november_ci[1][2]:+.2f}] for FPR.
+               'yes' if matches.get(key) else 'no'] for key,v in audit.items()])
+    audit_text=f"""{count_result} The table gives the measured rates for each available operating point. Four reconstructed October/November cohort hashes match the earlier run. The expanded November paired intervals for XGBoost minus the ensemble, using the October-selected XGBoost cutoff, were [{november_ci[0][0]:.2f}, {november_ci[1][0]:+.2f}] points for precision, [{november_ci[0][1]:.2f}, {november_ci[1][1]:+.2f}] for recall and [{november_ci[0][2]:.2f}, {november_ci[1][2]:+.2f}] for FPR.
 
 {mt}
 
 The input manifest distinguishes all {manifest['reference_domains']:,} extractable source domains from {cohort['pool']['domains']:,} retained domains after cleaning. The former count governs external exclusion. Phase 1's validation split held out 20% of domain groups. The source fingerprint and ordered split-index fingerprints identify membership and ordering. [Manifest](reproducibility/manifest.json) · [Per-source counts](reproducibility/training_sources.json)
 
-The saved candidate and the seed-42 D retrain are {copy_status}. The archived candidate cutoff is {audit['validation/candidate/saved']['threshold']:.8f}. Phase 1 used a validation ROC sweep for this cutoff and an integer false-alarm cap for external matched comparisons. October's separate historical cutoff was frozen before November. The 2026 datasets are development benchmarks in Phase 2. [Measured baseline metrics](results/baseline_metrics.json)
+{model_result} The archived candidate cutoff is {audit['validation/candidate/saved']['threshold']:.8f}. Phase 1 used a validation ROC sweep for this cutoff and an integer false-alarm cap for external matched comparisons. In the retrospective monthly replay, each design selected its XGBoost cutoff using October labels and applied it unchanged to November. Benign-domain exclusion used the full feed snapshot, including domains verified after October. The expanded design matched scheme/path quotas across both months. The 2026 datasets are development benchmarks in Phase 2. [Measured baseline metrics](results/baseline_metrics.json)
 
-Tables 3–6 and 9 of the historical report can be inspected in the paired error counts, votes, scheme/path slices and November strata. Original fitting rows, hyperparameters and fit times for the three shipped model binaries remain unavailable. Scoring those artifacts is reproducible. Retraining them from their actual historical inputs remains unresolved. [Ancillary counts and intervals](reproducibility/phase1_details.json) · [PhreshPhish slices](reproducibility/phase1_strata.csv) · [Source revisions and filtering](reproducibility/SOURCES.md)"""
+Tables 3–6 and 9 of the historical report can be inspected in the paired error counts, votes, scheme/path slices and November strata. Original fitting rows, hyperparameters and fit times for the three shipped model binaries remain unavailable. The table records the replay of those archived binaries. Reconstructing their original fits remains unresolved. [Ancillary counts and intervals](reproducibility/phase1_details.json) · [PhreshPhish slices](reproducibility/phase1_strata.csv) · [Source revisions and filtering](reproducibility/SOURCES.md)"""
     save(out,'REPRODUCIBILITY.md','Reproducibility audit',audit_text)
     scheme_table=table(['Cohort','HTTP among benign','HTTP among phishing','Schemeless among benign','Schemeless among phishing'],
            [[name,*[pct(scheme_rate(name,y,s)) for s in ('http','schemeless') for y in (0,1)]] for name in scheme.cohort.unique()])
@@ -101,11 +118,13 @@ Domain frequency counts retained URLs on the same registrable domain within each
                  for m in methods if top(name,m,2)])
     disagreement=pd.read_csv(out/'interpretability/disagreement.csv')
     chosen=disagreement.query("group=='all' and a=='ensemble' and b=='candidate'").iloc[0]
+    overlaps=pd.read_csv(out/'interpretability/sample_overlap.csv')
+    shared=int(overlaps.query("first=='http' and second=='phishing'").shared_rows.item())
     interpret_text=f"""The global sample comprised {int(chosen.n):,} randomly selected PhreshPhish URLs (seed 42). Production ensemble and saved candidate decisions disagreed on {pct(chosen.disagree)}. The explicit scheme flag had the largest mean absolute TreeSHAP contribution for the shipped XGBoost. The longest path segment led for the candidate. Keyword presence led by normalized tree gain for both. These quantities answer different questions.
 
 {ranks}
 
-TreeSHAP uses the fitted tree-path distribution and expresses contributions in phishing log odds. The shipped model's class orientation was reversed for this purpose. Gain is normalized average split gain. Permutation uses three seeded shuffles of one column and measures the drop in average precision. Single-class subsets use the drop in the mean score for the true class. Independent subgroup samples cover HTTP, HTTPS, phishing and benign observations. Correlated columns can share attribution, and permutation can produce implausible feature combinations. [All five models and subgroup estimates](results/feature_importance.csv)
+TreeSHAP uses the fitted tree-path distribution and expresses contributions in phishing log odds. The shipped model's class orientation was reversed for this purpose. Gain is normalized average split gain. Permutation uses three seeded shuffles of one column and measures the drop in average precision. Single-class subsets use the drop in the mean score for the true class. Each HTTP, HTTPS, phishing and benign view was sampled separately using seed 42. Views can overlap. The HTTP and phishing samples shared {shared} rows. [Sample intersections](interpretability/sample_overlap.csv) Correlated columns can share attribution, and permutation can produce implausible feature combinations. [All five models and subgroup estimates](results/feature_importance.csv)
 
 The logistic estimator consumes raw columns. Its coefficients were oriented toward phishing and multiplied by each feature's sample standard deviation to compare units. Local tree explanations use the median-scoring sampled false positive and false negative per model. One-feature-at-the-median score changes describe individual errors across all five decision rules. They need not add to the total score. The ensemble chooses the most confident component, including its original tie order. [Local TreeSHAP contributions](interpretability/local_errors.csv) · [Local score changes](interpretability/local_feature_checks.csv) · [Component selection](interpretability/ensemble_selection.csv) · [Paired disagreements](interpretability/disagreement.csv)
 
@@ -172,23 +191,25 @@ The follow-up excludes the explicit flag in E while retaining the remaining 24 p
 
 ### Variation across domain splits
 
+Seed 42 retains its historical grouping and weights. For seeds 123 and 2026, backslashes in web URLs are treated as path separators when assigning domains and computing training weights. All three splits were checked for overlap using these canonical domains.
+
 {seedrange}
 
 ### Secondary comparison using external labels
 
 {secondary}
 
-Tied scores can leave fewer false positives than the native ensemble budget. The secondary cutoffs are specific to each benchmark. The primary thresholds were written before scoring those benchmarks. Full results include confusion matrices, F1, FNR, AP, ROC-AUC and the 1%, 5% and 10% validation budgets, including other paths, length ≤64 and >64, and domains outside known training groups. The unseen-domain row equals the overall row because of cohort construction. [Full metric table](results/ablation_metrics.csv) · [Paired intervals](results/paired_intervals.csv)
+Tied scores can leave fewer false positives than the native ensemble budget. The secondary cutoffs are specific to each benchmark. Each primary cutoff used only internal validation labels and scores and was applied unchanged to all five external cohorts. The historical audit had already scored these benchmarks. Full results include confusion matrices, F1, FNR, AP, ROC-AUC and length and path slices for each budget. The membership column identifies internal validation domains held out from each research fit and the saved candidate fit. Internal membership is unknown for the three shipped classifiers and their ensemble. External domains were excluded against all four available source files. [Full metric table](results/ablation_metrics.csv) · [Paired intervals](results/paired_intervals.csv)
 
 ### Computation
 
 {len(fit)} fits used {total:.1f} cumulative fit-seconds. The training process recorded a high-water resident set of {maxrss/2**30:.2f} GiB on macOS. Timings include model fitting and validation monitoring. They exclude extraction and separate analysis processes. Some analysis ran concurrently. Historical fit times are unavailable. Inference latency is the median of seven warm calls on batches of 1,024 pre-extracted rows. It excludes URL parsing, network and API overhead. [Training and inference costs](results/costs.csv) · [Full recipes](configs/ablation.json) · [Per-fit measurements](artifacts/)"""
     save(out,'ABLATION_STUDY.md','Controlled XGBoost ablation study',ablation_text)
-    main_report(out,comparison,effects,seedrange,interval,scheme_rate,probe,top,pair,equal,len(audit),d,
+    main_report(out,comparison,effects,seedrange,interval,scheme_rate,probe,top,pair,count_result,model_result,verdict,
                 len(fit),total,maxrss,main,nseeds,audit,strata_errors)
 
 
-def main_report(out,comparison,effects,seedrange,interval,scheme_rate,probe,top,pair,equal,nref,d,
+def main_report(out,comparison,effects,seedrange,interval,scheme_rate,probe,top,pair,count_result,model_result,verdict,
                 fits,seconds,maxrss,main,nseeds,audit,strata_errors):
     dest = ROOT if out == ROOT/'research' else out
     def source(path,label):
@@ -208,7 +229,7 @@ def main_report(out,comparison,effects,seedrange,interval,scheme_rate,probe,top,
         return int(a.at['E','fp']-a.at['D','fp'])
     body=f"""## 1. Abstract
 
-Removing the explicit HTTPS indicator lowered the false-positive rate on benign HTTP URLs by {abs(float(interval('phresh','D','E','fpr','http_benign').split()[0])):.2f} percentage points on PhreshPhish and {abs(float(interval('expanded11','D','E','fpr','http_benign').split()[0])):.2f} points on expanded November. The overall FPR fell from {pct(d_n.fpr)} to {pct(e_n.fpr)} in November and rose from {pct(d_p.fpr)} to {pct(e_p.fpr)} on PhreshPhish. The cohorts give different answers about the cost of addressing HTTP false alarms. All {nref} historical operating points reproduced. {link_eval} · {link_ci}
+Removing the explicit HTTPS indicator lowered the false-positive rate on benign HTTP URLs by {abs(float(interval('phresh','D','E','fpr','http_benign').split()[0])):.2f} percentage points on PhreshPhish and {abs(float(interval('expanded11','D','E','fpr','http_benign').split()[0])):.2f} points on expanded November. The overall FPR fell from {pct(d_n.fpr)} to {pct(e_n.fpr)} in November and rose from {pct(d_p.fpr)} to {pct(e_p.fpr)} on PhreshPhish. The cohorts give different answers about the cost of addressing HTTP false alarms. {count_result} {model_result} {link_eval} · {link_ci}
 
 ## 2. Research motivation
 
@@ -222,11 +243,11 @@ We tested whether historical measurements reproduce (RQ1), whether protocol domi
 
 The four bundled files were cleaned in their original order. Normalized keys standardize hostnames, default ports and empty paths and ignore fragments. Conflicting keys were removed. The lexical features use the retained original URL string. Candidate labels encode phishing as 1. The shipped models encode phishing as 0. The production ensemble takes the highest-confidence component verdict, breaking ties in XGBoost, SVM and logistic order.
 
-Seed 42 held out 20% of registrable domain groups. Splits 123 and 2026 varied domain assignment with estimator randomness held fixed. A–E use the same XGBoost parameters, validation monitoring and training budget. Each model's cutoff maximizes recall within 1%, 5% or 10% validation FPR, retaining the highest threshold among equal-recall choices. External evaluation uses the saved cutoffs. Descriptive matched comparisons separately cap the number of external false positives at the native ensemble's count, respecting score ties. AP is the stepwise sum of precision weighted by increments in recall. XGBoost's validation aucpr is its separate training-monitor metric. {source('configs/ablation.json','Training configuration')} · {source('reproducibility/manifest.json','Cohort and split manifest')}
+Seed 42 held out 20% of registrable domain groups. Seed 42 retains the original grouping and training weights. Splits 123 and 2026 grouped and weighted backslash URL spellings under their canonical host, with estimator randomness held fixed. Each split was checked for canonical domain overlap. A–E use the same XGBoost parameters, validation monitoring and training budget. Each model's cutoff maximizes recall within 1%, 5% or 10% validation FPR, retaining the highest threshold among equal-recall choices. Each primary cutoff uses internal validation labels and scores only and is applied unchanged to each external cohort. Phase 1 and the historical replay had already examined those cohorts. Descriptive matched comparisons separately cap the number of external false positives at the native ensemble's count, respecting score ties. AP is the stepwise sum of precision weighted by increments in recall. XGBoost's validation aucpr is its separate training-monitor metric. {source('configs/ablation.json','Training configuration')} · {source('reproducibility/manifest.json','Cohort and split manifest')}
 
 ## 5. Reproducibility audit
 
-**RQ1 was supported for artifact scoring and candidate retraining.** Rescoring reproduced {equal}/{nref} published confusion matrices exactly. Seed-42 D reproduced all {d['trees']} trees, the historical cutoff {d['thresholds']['0.05']:.8f} and the archived candidate's SHA-256. The original ensemble and standalone XGBoost had expanded November recalls of {pct(audit['expanded11/ensemble/native']['recall'])} and {pct(audit['expanded11/XGBoost/october']['recall'])} with the historical October-frozen XGBoost cutoff. Their paired recall difference included zero. The original shipped fitting datasets and configurations could only be traced to the available files and binaries. {source('REPRODUCIBILITY.md','Full replay and provenance')}
+**{verdict}** {count_result} {model_result} The original ensemble and standalone XGBoost had expanded November recalls of {pct(audit['expanded11/ensemble/native']['recall'])} and {pct(audit['expanded11/XGBoost/october']['recall'])} when XGBoost used the cutoff selected from October labels. This was a retrospective comparison. The expanded quotas used both months, and the benign-domain exclusions used the full feed snapshot. Their paired recall difference included zero. The original shipped fitting datasets and configurations could only be traced to the available files and binaries. {source('REPRODUCIBILITY.md','Full replay and provenance')}
 
 ## 6. Dataset distribution analysis
 
@@ -242,7 +263,7 @@ Explicit HTTP occurred in {pct(scheme_rate('train',1,'http'))} of phishing train
 
 ## 9. Ablation study
 
-Each row uses the cutoff frozen at 5% internal-validation FPR, except the labeled production rule. P and R denote precision and recall. November denotes the expanded cohort. The October-frozen historical XGBoost operating point is reported separately in Section 5.
+Each row uses the cutoff frozen at 5% internal-validation FPR, except the labeled production rule. P and R denote precision and recall. November denotes the expanded cohort. The historical XGBoost operating point selected using October labels is reported separately in Section 5.
 
 {comparison}
 
@@ -268,7 +289,7 @@ Eliminating the explicit protocol flag greatly reduced changes caused by rewriti
 
 ## 12. Threats to validity
 
-The external cohorts were examined in Phase 1. Ranked crawl domains supply presumed-benign labels, and the phishing feed selects records still online at snapshot time. Pilot and expanded samples share positives. Validation controls both stopping and the internal cutoff. Shipped-model training membership is only partially known. Multiplicity across models, slices and metrics makes individual intervals exploratory. Subgroup composition, source formatting and sampling dates vary together.
+The external cohorts were examined in Phase 1. Ranked crawl domains supply presumed-benign labels, and the phishing feed selects records still online at snapshot time. Pilot and expanded samples share positives. Validation controls both stopping and the internal cutoff. External domains were excluded against the four available source files. Original fitting membership on internal validation is unknown for the shipped classifiers and their ensemble. Multiplicity across models, slices and metrics makes individual intervals exploratory. Subgroup composition, source formatting and sampling dates vary together.
 
 ## 13. Limitations
 
@@ -278,7 +299,7 @@ Original shipped training times and full fitting manifests remain unavailable. B
 
 ## 14. Conclusions
 
-The original results can be replayed, and the candidate can be reconstructed exactly. Model dependence on the HTTPS flag is observable in both paired strings and saved crawl metadata. Additional structural features improved recall in the primary comparisons. Neither domain weighting nor removing the explicit protocol feature delivered uniform external gains. The shipped ensemble remains in production.
+{count_result} {model_result} Model dependence on the HTTPS flag is observable in both paired strings and saved crawl metadata. Additional structural features improved recall in the primary comparisons. Neither domain weighting nor removing the explicit protocol feature delivered uniform external gains. The shipped ensemble remains in production.
 
 ## 15. Proposed next experiments
 

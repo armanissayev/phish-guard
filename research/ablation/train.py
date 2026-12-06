@@ -4,7 +4,8 @@ import resource
 import numpy as np
 from xgboost import XGBClassifier
 
-from common import (BUDGETS, EXTENDED, LEGACY, ROOT, digest, load_data, read_json, split, write_json)
+from common import (BUDGETS, EXTENDED, LEGACY, ROOT, ablation_split, digest, indices_digest,
+                    isolation_groups, load_data, read_json, write_json)
 from models import freeze
 
 
@@ -12,10 +13,11 @@ def train(out, seeds, smoke=False):
     cfg = read_json(ROOT/'research/configs/ablation.json')
     manifest = read_json(out/'reproducibility/manifest.json')
     meta, x = load_data(out, 'pool')
-    groups = meta.domain.to_numpy()
+    recorded = meta.domain.to_numpy()
+    canonical = isolation_groups(meta.url, recorded)
     y = meta.y.to_numpy(dtype='int8')
     for seed in seeds:
-        tr, va = split(groups, seed)
+        tr, va, groups = ablation_split(recorded, canonical, seed)
         _, inv, counts = np.unique(groups[tr], return_inverse=True, return_counts=True)
         weights = (1 / np.sqrt(counts[inv])).astype('float32')
         weights /= weights.mean()
@@ -30,6 +32,9 @@ def train(out, seeds, smoke=False):
                 params['n_estimators'] = 8
             run = dict(config=name, split_seed=seed, columns=cols, parameters=params, weighted=spec['weighted'],
                        pool_sha256=manifest['cohorts']['pool']['ordered_membership_sha256'])
+            if seed != 42:
+                run.update(domain_grouping='canonical web authority v1', train_indices_sha256=indices_digest(tr),
+                           validation_indices_sha256=indices_digest(va))
             if info.exists() and path.exists():
                 saved = read_json(info)
                 if saved['run'] == run and digest(path) == saved['sha256']:

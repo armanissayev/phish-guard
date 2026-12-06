@@ -10,8 +10,32 @@
   "matching_split_manifests": 6,
   "matching_original_model_hashes": 4,
   "compact_smoke": {
-    "tests_passed": 15,
+    "tests_passed": 23,
     "fits": 5,
-    "report_generated": true
-  }
+    "report_generated": true,
+    "validation_cutoffs_recomputed": 30,
+    "external_confusion_matrices_recomputed": 150
+  },
+  "pre_review_revision": "01fcbb23a9f5e56190f81a53319534874395a1c3",
+  "domain_overlap_by_seed": {
+    "42": {
+      "previous_shared_domains": 0,
+      "previous_train_rows_on_shared_domains": 0,
+      "previous_validation_rows_on_shared_domains": 0,
+      "corrected_shared_domains": 0
+    },
+    "123": {
+      "previous_shared_domains": 1,
+      "previous_train_rows_on_shared_domains": 4,
+      "previous_validation_rows_on_shared_domains": 6,
+      "corrected_shared_domains": 0
+    },
+    "2026": {
+      "previous_shared_domains": 1,
+      "previous_train_rows_on_shared_domains": 8,
+      "previous_validation_rows_on_shared_domains": 2,
+      "corrected_shared_domains": 0
+    }
+  },
+  "seed_42_metric_rows_equal_after_membership_relabel": 2596
 }

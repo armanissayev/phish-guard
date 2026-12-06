@@ -10,7 +10,44 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from common import ROOT, digest, load_data, read_json, sample_indices, write_json
+from common import (BUDGETS, COHORTS, ROOT, ablation_split, digest, indices_digest, isolation_groups,
+                    load_data, read_json, sample_indices, write_json)
+from models import freeze, metrics
+
+
+def verify_operating_points(out, manifest):
+    pool, _ = load_data(out, 'pool')
+    recorded = pool.domain.to_numpy()
+    canonical = isolation_groups(pool.url, recorded)
+    labels = {c: pd.read_csv(out/'cache'/f'{c}.csv.gz', usecols=['y']).y.to_numpy() for c in COHORTS}
+    table = pd.read_csv(out/'results/ablation_metrics.csv', float_precision='round_trip')
+    primary = table.query("group=='all' and policy=='validation_frozen'")
+    cutoffs = matrices = 0
+    for seed, rows in primary.groupby('seed'):
+        train, validation, _ = ablation_split(recorded, canonical, seed)
+        for side, indices in [('train', train), ('validation', validation)]:
+            assert indices_digest(indices) == manifest['splits'][f'{seed}/{side}']['indices_sha256']
+        saved = read_json(out/'ablation'/f'thresholds-{seed}.json')
+        validation_scores = pd.read_pickle(out/'cache'/f'scores-{seed}-validation.pkl')
+        validation_labels = pool.y.to_numpy()[validation]
+        for name, thresholds in saved.items():
+            for budget in BUDGETS:
+                cutoff = freeze(validation_labels, validation_scores[name].to_numpy(), budget)
+                assert thresholds[str(budget)] == cutoff
+                cutoffs += 1
+        for cohort, y in labels.items():
+            scores = pd.read_pickle(out/'cache'/f'scores-{seed}-{cohort}.pkl')
+            external = rows[rows.cohort == cohort].set_index(['model','validation_fpr_budget'])
+            assert len(external) == len(saved)*len(BUDGETS)
+            for name, thresholds in saved.items():
+                for budget in BUDGETS:
+                    cutoff = thresholds[str(budget)]
+                    row = external.loc[(name, budget), :]
+                    assert row.threshold == cutoff
+                    counts = metrics(y, scores[name].to_numpy() >= cutoff)
+                    assert all(row[k] == counts[k] for k in ('tp','fp','tn','fn'))
+                    matrices += 1
+    return cutoffs, matrices
 
 
 def verify(out):
@@ -31,6 +68,7 @@ def verify(out):
     for path in artifacts:
         assert digest(path.with_suffix('.ubj')) == read_json(path)['sha256']
     manifest = read_json(out/'reproducibility/manifest.json')
+    cutoffs, matrices = verify_operating_points(out, manifest)
     for name,sha in reference['monthly_cohort_hashes'].items():
         assert manifest['cohorts'][name]['historical_cohort_sha256'] == sha
     # Direct parity against the production entry point on a representative benchmark sample.
@@ -49,7 +87,8 @@ def verify(out):
                f'All {len(ids)} sampled ensemble verdicts and winning components agreed with the production entry point.')
     write_json(out/'reproducibility/qa.json',dict(summary=summary, tests=outcome.testsRun, failures=0,
         errors=0, skipped=0, production_parity_urls=len(ids),checked_model_files=len(artifacts),
-        compact_monthly_hashes_verified=4,tree_shap_probability_additivity_atol=2e-5,
+        compact_monthly_hashes_verified=4, validation_cutoffs_recomputed=cutoffs,
+        external_confusion_matrices_recomputed=matrices, tree_shap_probability_additivity_atol=2e-5,
         python=platform.python_version(),platform=platform.platform(),
         packages={n:importlib.metadata.version(n) for n in ['xgboost','numpy','pandas','scipy','scikit-learn',
                                                           'tldextract','shap','matplotlib','fastapi','joblib']},

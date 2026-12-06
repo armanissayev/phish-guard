@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -12,7 +13,7 @@ from sklearn.model_selection import GroupShuffleSplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'backend'))
 from features import FEATURE_COLUMNS, CANDIDATE_FEATURE_COLUMNS
-from training_data import domain_split
+from training_data import domain_split, registrable_domain, url_parts
 
 LEGACY = list(FEATURE_COLUMNS)
 EXTENDED = list(CANDIDATE_FEATURE_COLUMNS)
@@ -55,6 +56,38 @@ def split(groups, seed):
         train, val = next(splitter.split(groups, groups=groups))
     separated(groups[train], groups[val])
     return train, val
+
+
+def isolation_domain(url, recorded):
+    """Use the web authority for backslash-form URLs without changing the scored string."""
+    if '\\' not in url:
+        return recorded
+    spelling = url.strip().replace('\\', '/')
+    if spelling.startswith('/'):
+        spelling = '//' + spelling.lstrip('/')
+    spelling = re.sub(r'^(https?:)/*', r'\1//', spelling, flags=re.IGNORECASE)
+    try:
+        _, host = url_parts(spelling)
+    except ValueError:
+        return recorded
+    return registrable_domain(host)
+
+
+def isolation_groups(urls, recorded):
+    return np.fromiter((isolation_domain(u, d) for u, d in zip(urls, recorded, strict=True)),
+                       dtype=object)
+
+
+def ablation_split(recorded, canonical, seed):
+    # Seed 42 is also the exact historical fit, including its domain weights.
+    groups = recorded if seed == 42 else canonical
+    train, validation = split(groups, seed)
+    separated(canonical[train], canonical[validation])
+    return train, validation, groups
+
+
+def indices_digest(indices):
+    return hashlib.sha256(indices.astype('<i8').tobytes()).hexdigest()
 
 
 def load_data(out, name):

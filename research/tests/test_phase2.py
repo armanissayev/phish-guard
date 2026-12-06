@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from common import LEGACY, separated, split
+from common import LEGACY, ablation_split, isolation_domain, isolation_groups, separated, split
 from evaluation import bootstrap
 from features import candidate_feature_frame, feature_frame
 from models import cap, freeze, legacy_predictions, metrics, original_models
@@ -28,6 +28,32 @@ class ResearchTests(unittest.TestCase):
     def test_domain(self):
         self.assertEqual(registrable_domain(url_parts('a.store.example.co.uk')[1]),'example.co.uk')
         self.assertEqual(registrable_domain('127.0.0.1'),'127.0.0.1')
+
+    def test_backslash_authority_aliases(self):
+        ip = '192.0.2.1'
+        for url in [ip + r'\path', 'http://' + ip + r'\path', r'https:\\192.0.2.1\path',
+                    r'HTTP:/\192.0.2.1\elsewhere.test', r'https://192.0.2.1/path?q=elsewhere.test\file']:
+            with self.subTest(url=url):
+                self.assertEqual(isolation_domain(url, url), ip)
+        self.assertEqual(isolation_domain(r'https://a.example.org\path', 'a.example.org\\path'), 'example.org')
+        self.assertEqual(isolation_domain('https://a.example.org/path', 'example.org'), 'example.org')
+        self.assertEqual(isolation_domain(r'ftp://a.example.org\file', 'example.org'), 'example.org')
+
+    def test_corrected_split_and_weight_groups(self):
+        for seed, others in [(123,8), (2026,12), (42,16)]:
+            urls = ['192.0.2.1', r'192.0.2.1\path', *[f'host{i}.test' for i in range(others)]]
+            recorded = np.array([registrable_domain(url_parts(u)[1]) for u in urls], dtype=object)
+            canonical = isolation_groups(urls, recorded)
+            old_train, old_validation = split(recorded, seed)
+            train, validation, weight_groups = ablation_split(recorded, canonical, seed)
+            self.assertTrue(set(canonical[train]).isdisjoint(canonical[validation]))
+            if seed == 42:
+                np.testing.assert_array_equal(train, old_train)
+                np.testing.assert_array_equal(validation, old_validation)
+                np.testing.assert_array_equal(weight_groups, recorded)
+            else:
+                self.assertEqual(set(canonical[old_train]) & set(canonical[old_validation]), {'192.0.2.1'})
+                self.assertEqual(weight_groups[0], weight_groups[1])
 
     def test_isolation_and_seed(self):
         groups=np.array([str(i//4) for i in range(250)])

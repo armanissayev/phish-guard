@@ -10,12 +10,11 @@ from itertools import islice
 import numpy as np
 import pandas as pd
 
-from common import (ROOT, digest, fingerprint, population, read_json, sample_indices, separated,
-                    split, write_json)
+from common import (ROOT, ablation_split, digest, fingerprint, indices_digest, isolation_domain,
+                    isolation_groups, population, read_json, sample_indices, separated, write_json)
 from evaluate import benchmark_urls
 from features import candidate_feature_frame
-from training_data import (DATA_DIR, Sample, deduplicate_urls, registrable_domain, training_domains,
-                           training_urls, url_parts)
+from training_data import DATA_DIR, Sample, deduplicate_urls, registrable_domain, training_urls, url_parts
 
 START = date(2025, 5, 24)
 PINNED = 'ecc1efc3a8207f91b3953546011da5f35bc17907e7ae96ada6beb6635efa6dd7'
@@ -84,6 +83,20 @@ def per_month(inputs, prior):
             yield design + month, records
 
 
+def reference_groups(rows):
+    recorded, canonical = set(), set()
+    for url, _ in rows:
+        try:
+            domain = registrable_domain(url_parts(url)[1])
+            recorded.add(domain)
+        except ValueError:
+            domain = None
+        group = isolation_domain(url, domain)
+        if group is not None:
+            canonical.add(group)
+    return recorded, canonical
+
+
 def prepare(out, inputs, smoke, seeds, snapshot=False):
     (out/'cache').mkdir(parents=True, exist_ok=True)
     files = sorted(DATA_DIR.glob('*.csv'))
@@ -113,35 +126,35 @@ def prepare(out, inputs, smoke, seeds, snapshot=False):
     if smoke:
         rows = islice(rows, 0, None, 150)
     samples, cleaning = deduplicate_urls(rows)
-    train_domains = training_domains(DATA_DIR)  # includes domains on excluded rows
+    train_domains, canonical_training = reference_groups(training_urls(DATA_DIR))
     if smoke:
         samples = [samples[i] for i in sample_indices(len(samples), 6000)]
     stats = {'pool': {**cache_samples(out, 'pool', samples), 'full_cleaning' if not smoke else 'working_cleaning': dict(cleaning)}}
     groups = np.array([s.domain for s in samples], dtype=object)
+    canonical = isolation_groups((s.url for s in samples), groups)
     splits = {}
     for seed in seeds:
-        tr, va = split(groups, seed)
+        tr, va, fit_groups = ablation_split(groups, canonical, seed)
         for name, idx in [('train', tr), ('validation', va)]:
             part = [samples[i] for i in idx]
-            splits[f'{seed}/{name}'] = {'rows': len(part), 'domains': len({s.domain for s in part}),
+            splits[f'{seed}/{name}'] = {'rows': len(part), 'domains': len(set(fit_groups[idx])),
+                'canonical_domains': len(set(canonical[idx])),
                 'classes': dict(Counter(s.label for s in part)),
-                'indices_sha256': hashlib.sha256(idx.astype('<i8').tobytes()).hexdigest()}
-    del groups, samples, part
+                'indices_sha256': indices_digest(idx)}
+    del groups, canonical, fit_groups, samples, part
     raw = list(benchmark_urls(benchmark, START))
     external, cleaning = deduplicate_urls(raw, require_scheme=True)
     holdout = [s for s in external if s.domain not in train_domains]
     separated((s.domain for s in holdout), train_domains)
+    separated((isolation_domain(s.url, s.domain) for s in holdout), canonical_training)
     overlap = len(external) - len(holdout)
     if smoke:
         holdout = [holdout[i] for i in sample_indices(len(holdout), 1500)]
     stats['phresh'] = {**cache_samples(out, 'phresh', holdout), 'full_cleaning': dict(cleaning),
                       'excluded_train_overlap': overlap}
-    prior = set(train_domains)
-    for url, _ in raw:
-        try:
-            prior.add(registrable_domain(url_parts(url)[1]))
-        except ValueError:
-            continue
+    phresh_domains, canonical_phresh = reference_groups(raw)
+    prior = train_domains | phresh_domains
+    canonical_prior = canonical_training | canonical_phresh
     if snapshot:
         from reproducibility.snapshot import monthly_records
         monthly = monthly_records()
@@ -150,11 +163,15 @@ def prepare(out, inputs, smoke, seeds, snapshot=False):
     october_domains = {}
     for name, records in monthly:
         domain_groups = {d for d, _ in records}
+        canonical_month = {isolation_domain(r[2], d) for d, r in records}
         separated(domain_groups, prior)
+        separated(canonical_month, canonical_prior)
         if name.endswith('10'):
-            october_domains[name[:-2]] = domain_groups
+            october_domains[name[:-2]] = domain_groups, canonical_month
         else:
-            separated(domain_groups, october_domains[name[:-2]])
+            recorded_october, canonical_october = october_domains[name[:-2]]
+            separated(domain_groups, recorded_october)
+            separated(canonical_month, canonical_october)
         historic_digest = fingerprint(json.dumps([r for _, r in records], ensure_ascii=True))
         if historic_digest != ref['monthly_cohort_hashes'][name]:
             raise ValueError(f'Historical cohort differs: {name}')
@@ -163,7 +180,10 @@ def prepare(out, inputs, smoke, seeds, snapshot=False):
     write_json(out/'reproducibility'/'manifest.json', {
         'smoke': smoke, 'monthly_source': 'compact verified snapshot' if snapshot else 'archived raw metadata', 'source_files': sources, 'cohorts': stats, 'splits': splits,
         'reference_domains': len(train_domains), 'reference_plus_phresh_domains': len(prior),
-        'split_algorithm': 'GroupShuffleSplit, 20% of registrable domain groups, bundled ICANN PSL',
+        'canonical_reference_domains': len(canonical_training),
+        'split_algorithm': ('GroupShuffleSplit, 20% of groups, bundled ICANN PSL. Seed 42 retains historical '
+                            'assignment and weights. Supplemental seeds group and weight by canonical web '
+                            'authority. All splits and external exclusions are checked for backslash aliases.'),
         'filters': 'See research/REPRODUCIBILITY.md and prepare.py for exact selection and source revisions.',
         'models': {p.name: digest(p) for p in sorted([*(ROOT/'backend/models').glob('*.pkl'),
                         ROOT/'backend/candidates/domain_split_xgboost.ubj'])}})

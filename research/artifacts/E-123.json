@@ -43,18 +43,21 @@
       "random_state": 42
     },
     "weighted": true,
-    "pool_sha256": "b261334e1ec75fe6ef9781ec57220edaee16451a5d25d6551b65c12a771a7c00"
+    "pool_sha256": "b261334e1ec75fe6ef9781ec57220edaee16451a5d25d6551b65c12a771a7c00",
+    "domain_grouping": "canonical web authority v1",
+    "train_indices_sha256": "aa2476b2ef440c94631847268c6d37978eda5bde0c240f24bb4d07c6daa428c3",
+    "validation_indices_sha256": "2d50c264392cf2b6c34810ef7ecd7036d05fc88bbebc3c041ed47bb371816bbc"
   },
   "thresholds": {
-    "0.01": 0.9093201160430908,
-    "0.05": 0.6143080592155457,
-    "0.1": 0.46804356575012207
+    "0.01": 0.8795795440673828,
+    "0.05": 0.585185170173645,
+    "0.1": 0.44740790128707886
   },
-  "fit_seconds": 29.830892292011413,
-  "process_maxrss_native": 943210496,
+  "fit_seconds": 24.401478500003577,
+  "process_maxrss_native": 1015562240,
   "trees": 400,
   "best_iteration": 399,
-  "validation_aucpr_best": 0.9592811082775494,
-  "bytes": 1263229,
-  "sha256": "ca7200e7421f37172f30b379c76c6d95a44d7ea23851b691388a9c114d556cd0"
+  "validation_aucpr_best": 0.9637021296927247,
+  "bytes": 1264725,
+  "sha256": "c35bb2dd51bab5009757d8c943bcd5db3e4d993d1658c59ab0fca0c4c4084403"
 }
