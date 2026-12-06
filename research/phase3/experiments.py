@@ -10,8 +10,8 @@ from xgboost import XGBClassifier
 from data import (HERE,REPS,ROLES,SOURCES,check_split,checksum,digest,matrix,partition,pool,
                   read_json,take,write_json)
 from mining import catalog
-from models import ranking,freeze as pooled_threshold
-from operating import BUDGETS,apply,calibration_stats,counts,environments,mappings,rank_key,robustness,thresholds
+from models import freeze as pooled_threshold
+from operating import BUDGETS,ranking,apply,calibration_stats,counts,environments,mappings,rank_key,robustness,thresholds
 
 INTERVENTIONS={'source':'source','joint':'source_domain','balance':'cell','subsample':'balanced_half',
                'size_control':'uniform_half','mined':'mined'}

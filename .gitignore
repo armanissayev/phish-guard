@@ -15,3 +15,4 @@ __pycache__/
 /research/phase3/work/
 /research/phase3/smoke/
 /research/phase3/artifacts/*.ubj
+/research/phase3/lodo/selected_fits/artifacts/*.ubj

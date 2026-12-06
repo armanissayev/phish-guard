@@ -10,8 +10,8 @@ from common import COHORTS,EXTENDED,load_data
 from diagnostics import distributions
 from evaluation import bootstrap
 from features import candidate_feature_frame,feature_frame
-from models import legacy_predictions,original_models,ranking
-from operating import apply,calibration_stats,counts
+from models import legacy_predictions,original_models
+from operating import ranking,apply,calibration_stats,counts
 from reproducibility.snapshot import capture_records
 
 def check_freeze(out,seeds):

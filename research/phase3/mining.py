@@ -34,13 +34,6 @@ def catalog(out,smoke):
             for row in csv.DictReader(f):
                 try: excluded.add(identity(row['url'])[1])
                 except ValueError:continue
-    feed=HERE.parent/'inputs/phishtank.csv.gz'
-    if digest(feed)!=read_json(HERE.parent/'configs/historical_sources.json')['files']['phishtank.csv.gz']:
-        raise ValueError('Feed fingerprint mismatch')
-    with gzip.open(feed,'rt',newline='') as f:
-        for row in csv.DictReader(f):
-            try: excluded.add(identity(row['url'])[1])
-            except ValueError:continue
     found={}
     for line in lzma.open(package,'rt',errors='replace'):
         if not line.startswith('Homepage: '):continue

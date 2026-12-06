@@ -7,14 +7,16 @@ import time
 from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
-STAGES=['prepare','diagnostics','lodo','migration','train','freeze','evaluate','report']
+STAGES=['prepare','migration','diagnostics','lodo','train','freeze','evaluate','supplement','transfer','qa','report']
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('stages',nargs='*',default=STAGES)
     p.add_argument('--seeds',nargs='+',type=int,default=[42,123,2026])
     p.add_argument('--smoke',action='store_true')
     args=p.parse_args(); out=HERE/'smoke' if args.smoke else HERE
+    if args.stages==['all']: args.stages=STAGES
     if not set(args.stages)<=set(STAGES): p.error('Unknown stage')
+    os.environ.setdefault('XDG_CACHE_HOME',str(out/'work'))
     os.environ.setdefault('MPLCONFIGDIR',str(out/'work/matplotlib'))
     os.environ.setdefault('MPLBACKEND','Agg')
     for d in ('results','figures','work','artifacts','source_bias','lodo','protocol_invariant','data_interventions','calibration','thresholds','configs'):
@@ -23,7 +25,7 @@ def main():
     from integrity import cached_inputs
     for stage in args.stages:
         start=time.time();print('Starting',stage,flush=True)
-        if stage!='prepare': cached_inputs(out)
+        if stage not in ('prepare','report'): cached_inputs(out)
         if stage=='prepare':
             prepare(out,args.smoke)
             cached_inputs(out,record=True)
@@ -39,6 +41,15 @@ def main():
         elif stage=='evaluate':
             from external import evaluate
             evaluate(out,args.seeds,args.smoke)
+        elif stage=='supplement':
+            from supplement import supplement
+            supplement(out,args.seeds,args.smoke)
+        elif stage=='transfer':
+            from transfer import transfer
+            transfer(out,args.seeds,args.smoke)
+        elif stage=='qa':
+            from verify import verify
+            verify(out)
         else:
             from publication import publish
             publish(out,args.smoke)

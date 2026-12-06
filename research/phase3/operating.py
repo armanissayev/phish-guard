@@ -9,6 +9,13 @@ from data import SOURCES
 
 BUDGETS=(.01,.05,.1)
 POLICIES=('T1','T2','T3','T4','T5')
+def ranking(y, scores):
+    """AP is one on an all-positive sample; a two-class ROC curve is undefined."""
+    from models import ranking as phase2_ranking
+    if len(y) and np.all(np.asarray(y)==1):
+        return dict(ap=1.,roc_auc=None)
+    return phase2_ranking(y,scores)
+
 def mappings(y,s):
     result={'raw':{}}
     if len(np.unique(y))<2: return result
