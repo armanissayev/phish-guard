@@ -1,6 +1,5 @@
 """Portable subset of historical metadata for replay without the changing live feeds."""
 import gzip
-import io
 import json
 from pathlib import Path
 

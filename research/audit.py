@@ -1,7 +1,4 @@
-import numpy as np
-import pandas as pd
-
-from common import COHORTS, ROOT, SHIPPED, load_data, read_json, split, write_json
+from common import COHORTS, SHIPPED, load_data, split, write_json
 from models import cap, historical_scores, metrics, original_models
 
 # Independent acceptance criteria transcribed from REPORT.md Tables 2, 7, 8 and validation.

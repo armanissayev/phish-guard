@@ -1,10 +1,8 @@
-import time
-
 import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score, roc_curve
 
-from common import EXTENDED, HISTORICAL, LEGACY, ROOT, SHIPPED
+from common import ROOT, SHIPPED
 from candidate import load_candidate
 from features import feature_frame
 from predict import load_models

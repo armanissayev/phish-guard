@@ -7,8 +7,7 @@ import numpy as np
 import pandas as pd
 from tldextract import TLDExtract
 
-from common import ROOT, SHIPPED, load_data, read_json, write_json
-from models import metrics
+from common import SHIPPED, load_data, read_json, write_json
 from training_data import url_parts
 
 
