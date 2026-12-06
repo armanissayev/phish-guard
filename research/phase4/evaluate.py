@@ -2,6 +2,8 @@
 import argparse
 import csv
 import gzip
+import hashlib
+import io
 import re
 import json
 import math
@@ -80,8 +82,8 @@ def excluded():
                 result.add(domain)
     return result
 
-def registered_frames(spec, registry):
-    """Resolve packet frame IDs only through the separately reviewed registry."""
+def registered_observations(spec, registry, directory):
+    """Validate the entire registry before returning observations in the requested frames."""
     def alias(name):
         return re.sub(r'[^a-z0-9]', '', name.casefold())
 
@@ -94,44 +96,32 @@ def registered_frames(spec, registry):
     requested = spec.get('registered_frames')
     if not isinstance(requested, dict) or not requested:
         raise ValueError('Register approved sampling frames before evaluation')
-    frames = {}
+    approved_frames = registry['approved_frames']
+    if requested.keys() - approved_frames.keys():
+        raise ValueError('Unapproved sampling frame')
+    if any(fingerprint != approved_frames[name]['sampling_frame_sha256']
+           for name, fingerprint in requested.items()):
+        raise ValueError('Unregistered sampling-frame fingerprint')
+    record_id = ['source', 'source_record']
+    columns = [*record_id, 'url', 'observed_at']
+    inventories = []
     prior_hashes = set(read_json(HERE.parent/'configs/historical_sources.json')['files'].values())
-    for frame_id, fingerprint in requested.items():
-        entry = registry['approved_frames'].get(frame_id)
-        if entry is None or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',frame_id):
+    for frame_id, entry in approved_frames.items():
+        if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',frame_id):
             raise ValueError('Unapproved sampling frame')
+        fingerprint = entry['sampling_frame_sha256']
         if (not isinstance(fingerprint, str) or not re.fullmatch(r'[0-9a-f]{64}', fingerprint)
-                or fingerprint != entry['sampling_frame_sha256'] or fingerprint in prior_hashes):
+                or fingerprint in prior_hashes):
             raise ValueError('Unregistered or previously used sampling-frame fingerprint')
         origins = entry['upstream_source_ids']
         if (not isinstance(origins, list) or not origins or not set(origins) <= independent
                 or entry['source_id'] not in independent):
             raise ValueError('Sampling frame lacks independently registered provenance')
-        frames[frame_id] = entry
-    return frames
-
-
-def observation_times(values):
-    # Preserve the entire instant, including subsecond precision and the offset.
-    pattern = r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})'
-    if not values.astype('string').str.fullmatch(pattern).fillna(False).all():
-        raise ValueError('Expected a time and UTC offset in each observation timestamp')
-    return pd.to_datetime(values, format='ISO8601', utc=True, errors='raise')
-
-
-def verify_frame_membership(frame, frames, directory):
-    if 'sampling_frame_id' not in frame or not frame.sampling_frame_id.isin(frames).all():
-        raise ValueError('Packet must identify a registered sampling frame for every row')
-    record_id = ['source', 'source_record']
-    if frame.duplicated(record_id).any():
-        raise ValueError('Source record used more than once in packet')
-    columns = [*record_id, 'url', 'observed_at']
-    inventories = []
-    for frame_id, entry in frames.items():
         path = directory / (frame_id + '.csv')
-        if digest(path) != entry['sampling_frame_sha256']:
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != fingerprint:
             raise ValueError('Sampling-frame bytes differ from the approved registry')
-        inventory = pd.read_csv(path, dtype=str, usecols=columns, keep_default_na=False)
+        inventory = pd.read_csv(io.BytesIO(raw), engine='python', dtype=str, usecols=columns, keep_default_na=False)
         ids = inventory.source_record
         if (not inventory.source.eq(entry['source_id']).all() or ids.eq('').any()
                 or not ids.str.strip().eq(ids).all() or ids.duplicated().any()
@@ -142,10 +132,26 @@ def verify_frame_membership(frame, frames, directory):
     approved = pd.concat(inventories, ignore_index=True)
     if approved[columns].drop_duplicates().duplicated(record_id).any():
         raise ValueError('Conflicting approved observations for one source record across frames')
+    return approved.loc[approved.sampling_frame_id.isin(requested)]
+
+
+def observation_times(values):
+    # Preserve the entire instant, including subsecond precision and the offset.
+    pattern = r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})'
+    if not values.astype('string').str.fullmatch(pattern).fillna(False).all():
+        raise ValueError('Expected a time and UTC offset in each observation timestamp')
+    return pd.to_datetime(values, format='ISO8601', utc=True, errors='raise')
+
+
+def verify_frame_membership(frame, observations):
+    if 'sampling_frame_id' not in frame:
+        raise ValueError('Packet must identify a registered sampling frame for every row')
+    if frame.duplicated(['source', 'source_record']).any():
+        raise ValueError('Source record used more than once in packet')
     # Compare the original URL spelling: canonical aliases can yield different features.
-    fields = ['sampling_frame_id', *columns]
+    fields = ['sampling_frame_id', 'source', 'source_record', 'url', 'observed_at']
     packet = frame.assign(observed_at=observation_times(frame.observed_at))
-    if not pd.MultiIndex.from_frame(packet[fields]).isin(pd.MultiIndex.from_frame(approved[fields])).all():
+    if not pd.MultiIndex.from_frame(packet[fields]).isin(pd.MultiIndex.from_frame(observations[fields])).all():
         raise ValueError('Packet URL, observation time or source record differs from its approved frame')
 
 
@@ -178,15 +184,15 @@ def main():
     if not args.packet or not args.manifest:p.error('A custodian packet and preregistered manifest are required')
     spec=read_json(args.manifest)
     if digest(args.packet)!=spec['packet_sha256']:raise ValueError('Packet fingerprint mismatch')
-    frames = registered_frames(spec, read_json(HERE/'source_registry.json'))
+    observations = registered_observations(spec, read_json(HERE/'source_registry.json'), args.manifest.parent/'frames')
     start=max(date(2027,1,1),date.fromisoformat(spec['registered_start']))
     blocked=excluded()
     if checksum(sorted(blocked))!=read_json(HERE/'exclusions.json')['ordered_domain_sha256']:
         raise ValueError('Exclusion inventory differs from registered version')
-    packet = pd.read_csv(args.packet,keep_default_na=False,
+    packet = pd.read_csv(args.packet,engine='python',keep_default_na=False,
                          dtype={'url':str,'observed_at':str,'source_record':str,'source':str,'sampling_frame_id':str})
     d=verify_packet(packet,start,blocked,date.fromisoformat(spec['registered_end']))
-    verify_frame_membership(d, frames, args.manifest.parent/'frames')
+    verify_frame_membership(d, observations)
     benign=d[d.y==0]
     if not set(benign.scheme)<={'http','https'}:raise ValueError('Unregistered negative scheme')
     for scheme,quota in [('http',1038),('https',2190)]:

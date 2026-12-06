@@ -136,7 +136,7 @@ The four source files overlap heavily and lack complete upstream sampling histor
 
 ## 17. Limitations
 
-The bounded training and diagnostic samples, one seed per LODO fold, a fixed feature family, internal reuse for candidate selection, and sparse source-specific diagnostic classes limit interpretation. Class-conditional source prediction and calibration differences are exploratory; their reported values are point estimates. Interval widths in Section 14 refer to evaluation composition, not label error, source construction or threshold-search uncertainty. The original collections cannot establish time-isolated model training. The existing backend prediction check passed alongside 23 historical and 19 Phase 3 tests. [QA evidence](research/phase3/results/qa.json)
+The bounded training and diagnostic samples, one seed per LODO fold, a fixed feature family, internal reuse for candidate selection, and sparse source-specific diagnostic classes limit interpretation. Class-conditional source prediction and calibration differences are exploratory; their reported values are point estimates. Interval widths in Section 14 refer to evaluation composition, not label error, source construction or threshold-search uncertainty. The original collections cannot establish time-isolated model training. The existing backend prediction check passed alongside 23 historical and 20 Phase 3 tests. [QA evidence](research/phase3/results/qa.json)
 
 ## 18. Selected candidate and justification
 

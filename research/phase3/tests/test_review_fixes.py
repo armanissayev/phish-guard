@@ -121,6 +121,44 @@ class SourceIsolationTests(unittest.TestCase):
 
 
 class CustodyTests(unittest.TestCase):
+    @staticmethod
+    def write_frame(directory, name, records):
+        path = directory/(name+'.csv')
+        pd.DataFrame(records).to_csv(path, index=False)
+        source = records[0]['source']
+        return dict(source_id=source, upstream_source_ids=[source], sampling_frame_sha256=digest(path))
+
+    def test_manifest_naming_one_frame_still_checks_other_approved_frames(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            row = dict(source='provider', source_record='001', url='https://example.org/',
+                       observed_at='2027-01-01T10:00:00Z')
+            approved = {}
+            registry = dict(historical_sources={}, independent_sources=['provider'], approved_frames=approved)
+
+            approved['first'] = self.write_frame(root, 'first', [row])
+            for change in (dict(url='https://example.org:443/'),
+                           dict(observed_at='2027-01-01T10:00:00.000000001Z')):
+                other = dict(row, **change)
+                approved['second'] = self.write_frame(root, 'second', [other])
+                for selected, observation in [('first', row), ('second', other)]:
+                    manifest = {'registered_frames': {selected: approved[selected]['sampling_frame_sha256']}}
+                    packet = pd.DataFrame([dict(observation, sampling_frame_id=selected)])
+                    with self.subTest(change=change, selected=selected), self.assertRaisesRegex(ValueError, 'across frames'):
+                        observations = evaluator.registered_observations(manifest, registry, root)
+                        evaluator.verify_frame_membership(packet, observations)
+
+            approved['second'] = self.write_frame(root, 'second', [dict(row, observed_at='2027-01-01T05:00:00-05:00')])
+            manifest = {'registered_frames': {'first': approved['first']['sampling_frame_sha256']}}
+            observations = evaluator.registered_observations(manifest, registry, root)
+            packet = pd.DataFrame([dict(row, sampling_frame_id='first')])
+            evaluator.verify_frame_membership(packet, observations)
+            with self.assertRaisesRegex(ValueError, 'approved frame'):
+                evaluator.verify_frame_membership(packet.assign(sampling_frame_id='second'), observations)
+            (root/'second.csv').write_text('changed')
+            with self.assertRaisesRegex(ValueError, 'bytes differ'):
+                evaluator.registered_observations(manifest, registry, root)
+
     def test_entire_operating_rule_is_pinned(self):
         registered=evaluator.verify()
         for field,new in [('policy','T5'),('cutoffs',[]),('parameters',{'slope':0.,'intercept':0.})]:
@@ -149,54 +187,55 @@ class CustodyTests(unittest.TestCase):
             fingerprint=digest(path)
             manifest={'registered_frames':{'frame-a':fingerprint}}
             with self.assertRaises(ValueError):
-                evaluator.registered_frames(manifest,registry)
+                evaluator.registered_observations(manifest,registry,path.parent)
             entry=dict(source_id='provider-a',upstream_source_ids=['provider-a'],sampling_frame_sha256=fingerprint)
             reg=dict(registry,independent_sources=['provider-a'],approved_frames={'frame-a':entry})
             for prior in ('Common Crawl','common-crawl','dataset1.csv','cc-main-2026-47','phishtank'):
                 with self.subTest(prior=prior),self.assertRaises(ValueError):
-                    evaluator.registered_frames(manifest,dict(reg,independent_sources=['provider-a',prior]))
+                    evaluator.registered_observations(manifest,dict(reg,independent_sources=['provider-a',prior]),path.parent)
             foreign=dict(entry,upstream_source_ids=['commoncrawl'])
             with self.assertRaises(ValueError):
-                evaluator.registered_frames(manifest,dict(reg,approved_frames={'frame-a':foreign}))
+                evaluator.registered_observations(manifest,dict(reg,approved_frames={'frame-a':foreign}),path.parent)
             with self.assertRaises(ValueError):
-                evaluator.registered_frames({'registered_frames':{'frame-a':'0'*64}},reg)
-            frames=evaluator.registered_frames(manifest,reg)
+                evaluator.registered_observations({'registered_frames':{'frame-a':'0'*64}},reg,path.parent)
+            observations=evaluator.registered_observations(manifest,reg,path.parent)
             rows=pd.DataFrame([dict(sampling_frame_id='frame-a',source='provider-a',source_record='001',
                                     url='https://example.org/a',observed_at='2026-12-31T19:00:00-05:00')])
-            evaluator.verify_frame_membership(rows,frames,path.parent)
+            evaluator.verify_frame_membership(rows,observations)
             for field,value in [('source','other'),('source_record','999'),('sampling_frame_id','OTHER'),
                                 ('url','https://example.org:443/a'),('url','https://example.net/b'),
                                 ('observed_at','2027-01-01T00:00:00.000000001Z')]:
                 with self.subTest(field=field),self.assertRaises(ValueError):
-                    evaluator.verify_frame_membership(rows.assign(**{field:value}),frames,path.parent)
+                    evaluator.verify_frame_membership(rows.assign(**{field:value}),observations)
             path.write_text('source,source_record\nprovider-a,999\n')
             with self.assertRaises(ValueError):
-                evaluator.verify_frame_membership(rows,frames,path.parent)
+                evaluator.registered_observations(manifest,reg,path.parent)
 
     def test_source_record_cannot_be_reused_or_rebound_across_frames(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             row = dict(source='provider', source_record='001', url='https://example.org/',
                        observed_at='2027-01-01T10:00:00Z')
-            def write_frame(name, records):
-                path = root/(name+'.csv')
-                pd.DataFrame(records).to_csv(path, index=False)
-                return dict(source_id=records[0]['source'], sampling_frame_sha256=digest(path))
-            frames = {name: write_frame(name, [row]) for name in ('first','second')}
+            frames = {name: self.write_frame(root, name, [row]) for name in ('first','second')}
+            registry = dict(historical_sources={}, independent_sources=['provider','other-provider'], approved_frames=frames)
+
+            def check(packet):
+                manifest = {'registered_frames': {name: entry['sampling_frame_sha256'] for name, entry in frames.items()}}
+                evaluator.verify_frame_membership(packet, evaluator.registered_observations(manifest, registry, root))
+
             packet = pd.DataFrame([dict(row, sampling_frame_id='first')])
-            evaluator.verify_frame_membership(packet, frames, root)
+            check(packet)
             for frame_id in frames:
                 reused = pd.concat([packet, packet.assign(sampling_frame_id=frame_id, url='https://example.net/')])
                 with self.subTest(reuse=frame_id), self.assertRaisesRegex(ValueError, 'more than once'):
-                    evaluator.verify_frame_membership(reused, frames, root)
+                    check(reused)
             for change in (dict(url='https://example.net/'), dict(observed_at='2027-01-01T10:00:01Z')):
-                frames['second'] = write_frame('second', [dict(row, **change)])
+                frames['second'] = self.write_frame(root, 'second', [dict(row, **change)])
                 with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'across frames'):
-                    evaluator.verify_frame_membership(packet, frames, root)
-            frames['second'] = write_frame('second', [row, row])
+                    check(packet)
+            frames['second'] = self.write_frame(root, 'second', [row, row])
             with self.assertRaisesRegex(ValueError, 'Invalid source records'):
-                evaluator.verify_frame_membership(packet, frames, root)
+                check(packet)
             other = dict(row, source='other-provider', url='https://example.net/')
-            frames['second'] = write_frame('second', [other])
-            evaluator.verify_frame_membership(pd.concat([packet,pd.DataFrame([dict(other,sampling_frame_id='second')])]),
-                                              frames,root)
+            frames['second'] = self.write_frame(root, 'second', [other])
+            check(pd.concat([packet,pd.DataFrame([dict(other,sampling_frame_id='second')])]))

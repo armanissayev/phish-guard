@@ -28,3 +28,5 @@
 {"stage": "report", "seeds": [42, 123, 2026], "smoke": false, "seconds": 1.5986549854278564}
 {"stage": "qa", "seeds": [42, 123, 2026], "smoke": false, "seconds": 76.60735297203064}
 {"stage": "report", "seeds": [42, 123, 2026], "smoke": false, "seconds": 1.6968841552734375}
+{"stage": "qa", "seeds": [42, 123, 2026], "smoke": false, "seconds": 74.34020900726318}
+{"stage": "report", "seeds": [42, 123, 2026], "smoke": false, "seconds": 1.5469419956207275}
