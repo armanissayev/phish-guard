@@ -2,6 +2,7 @@
 from collections import Counter
 import numpy as np
 import pandas as pd
+from source_context import raw_source_domains
 from data import HERE,EXTENDED,SOURCES,matrix,pool,read_json,take
 from external import check_freeze,dev_frame,load_xgb
 from operating import apply,counts,environments
@@ -43,9 +44,9 @@ def supplement(out,seeds,smoke):
             mix.append(dict(seed=seed,share_source1=mi,share_source4=1-mi,fpr=a.fpr*mi+b.fpr*(1-mi),recall=a.recall*mi+b.recall*(1-mi)))
     if not smoke:
         from data import feature_arrays,digest
-        ref=pd.read_pickle(out/'work/domain_sources.pkl')
+        excluded=raw_source_domains()
         for c in COHORTS:
-            dev=dev_frame(c,set(ref.index),False)
+            dev=dev_frame(c,excluded,False)
             a=feature_arrays(dev.url)[0]
             for name in 'ABCDE':
                 file=out/'artifacts'/f'migration-{name}.ubj';info=read_json(file.with_suffix('.json'));m=load_xgb(file)

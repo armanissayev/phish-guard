@@ -5,6 +5,11 @@ import numpy as np
 import pandas as pd
 from data import HERE,REPS,INV,read_json,write_json
 
+T5_DEVIATION = ('T5 is exploratory. The preregistration specified cluster-resampling bands. '
+                'The implementation used analytic cluster-sandwich and effective-sample-size Wilson bounds '
+                'with a Bonferroni correction. The table reports the cutoffs actually frozen.')
+
+
 def table(headers,rows):
     return '\n'.join('| '+' | '.join(map(str,r))+' |' for r in [headers,['---']*len(headers),*rows])
 def pct(x):
@@ -89,7 +94,7 @@ def publish(out,smoke):
 
 Phase 2 kept historical seed-42 grouping and weights for its byte-identical candidate. For seeds 123 and 2026 it already merged backslash host aliases. On the original retained pool the corrected seed-42 grouping changed {spl['old_weight_groups']:,} groups to {spl['new_weight_groups']:,}. GroupShuffleSplit samples from sorted distinct groups, so eliminating one group moved {spl['moved_rows']:,} rows and changed validation size from {spl['old_validation']:,} to {spl['new_validation']:,}. All five historical configurations were refitted at the original full budget. The later Phase 3 experiments use the new four-source union and the same canonical policy at every seed.
 
-Original score strings are retained. Identity strips surrounding whitespace, interprets backslashes as web separators, permits HTTP, HTTPS and schemeless authorities, lowercases and IDNA-encodes hosts, drops fragments and default ports, and standardizes empty paths. Absolute and schemeless keys remain distinct but share domain groups. Unsupported schemes, invalid ports and malformed authorities are excluded. The bundled ICANN suffix list and hostname fallback match Phase 2. The local per-row membership cache and committed integer partition arrays are bound to the ordered-key and membership fingerprints.
+Original score strings are retained. Identity strips surrounding whitespace, interprets backslashes as web separators, permits HTTP, HTTPS and schemeless authorities, lowercases and IDNA-encodes hosts, drops fragments and default ports, and standardizes empty paths. Absolute and schemeless keys remain distinct but share domain groups. Scoring excludes unsupported schemes, invalid ports and malformed authorities. The independent exclusion pass retains their recoverable domains and scans all raw rows in smoke and full mode. Across the four files it found {qa['raw_source_domains']:,} distinct domains. The bundled ICANN suffix list and hostname fallback match Phase 2. The local per-row membership cache and committed integer partition arrays are bound to the ordered-key and membership fingerprints.
 
 [Population](results/population.json) · [Per-source cleaning](results/cleaning.csv) · [Migration split](results/migration_split.json) · [Corrected internal baselines](results/migration.csv) · [Corrected development baselines](results/migration_development.csv) · [Historical measurements](../results/ablation_metrics.csv)"""
     save(out/'NORMALIZATION_AUDIT.md','Canonical identity and baseline migration',normalize)
@@ -104,15 +109,16 @@ Source classification remains possible within phishing and benign labels. This e
 ![Source prediction](figures/source.png)
 
 [Raw source counts](source_bias/raw_source_counts.csv) · [Confusion counts and per-source precision/recall](source_bias/confusion.csv) · [Coefficient magnitudes and tree gain](source_bias/importance.csv) · [Feature profiles](source_bias/profiles.csv) · [Per-source correlations](source_bias/correlations.csv) · [Character frequencies](source_bias/character_frequencies.csv) · [Source divergences](source_bias/divergence.csv) · [Development drift](source_bias/development_divergence.csv)""")
-    save(out/'LODO_EVALUATION.md','Transfer to a held-out collection',f"""Each held file contributed no domains or keys to fitting, stopping, calibration or threshold selection. Shared records remain eligible for testing and lose all training routes. Fit sizes match the ordinary reference. The same-source ordinary column restricts that reference's independent selection partition to the named source. The held-source test and reference have different domain samples. The differences describe source transfer rather than an isolated causal effect of source identity.
+    audits = get('lodo/overlap').set_index('source')
+    save(out/'LODO_EVALUATION.md','Transfer to a held-out collection',f"""All four corrected folds excluded the recoverable domains of every row in the raw held file from fitting, early stopping, calibration, threshold selection and model selection. The smoke fits use the same full-file exclusions. Both held-source and same-source reference scores use the first spelling recorded in that source for each canonical key. For source 4 this changed {audits.at[4,'held_spelling_changes']} held-out spellings and {audits.at[4,'reference_spelling_changes']} reference spellings. Shared records remain eligible for testing and lose all training routes. Fit sizes match the ordinary reference. The same-source ordinary column restricts that reference's independent selection partition to the named source. The held-source test and reference have different domain samples. The differences describe source transfer rather than an isolated causal effect of source identity.
 
 {ltable}
 
-Each fold used six controlled configurations, uncalibrated scores, three validation-only cutoffs and seed 42. An exploratory follow-up repeated the already frozen source-weighted recipe in all four folds with fold-local Platt fitting and threshold selection. Its worst held-source recall was {pct(selected_hold.recall.min())} and its highest estimable held-source FPR was {pct(selected_hold.fpr.max())}. These post-freeze results played no role in candidate selection. [Selected-recipe transfer](lodo/selected_transfer.csv) The source-4 purge left 20,358 fitting rows. Its FPR was especially sensitive to source exclusion. Source 3 measures phishing recall. With positives only, AP is trivially one and precision is one whenever an alert is issued. FPR and ROC-AUC are undefined. Across-file ranges describe four collections, not a confidence interval over future sources.
+Each fold used six controlled configurations, uncalibrated scores, three validation-only cutoffs and seed 42. An exploratory follow-up repeated the already frozen source-weighted recipe in all four folds with fold-local Platt fitting and threshold selection. Its worst held-source recall was {pct(selected_hold.recall.min())} and its highest estimable held-source FPR was {pct(selected_hold.fpr.max())}. These post-freeze results played no role in candidate selection. [Selected-recipe transfer](lodo/selected_transfer.csv) The source-4 purge left {audits.at[4,'retained_fit']:,} fitting rows. Its FPR was especially sensitive to source exclusion. Source 3 measures phishing recall. With positives only, AP is trivially one and precision is one whenever an alert is issued. FPR and ROC-AUC are undefined. Across-file ranges describe four collections, not a confidence interval over future sources.
 
 ![Transfer](figures/lodo.png)
 
-[All configurations, subgroups and budgets](lodo/metrics.csv) · [Overlap removals](lodo/overlap.csv) · [Split receipts](lodo/splits.csv)""")
+[All configurations, subgroups and budgets](lodo/metrics.csv) · [Overlap removals](lodo/overlap.csv) · [Split receipts](lodo/splits.csv) · [Smoke overlap audit](lodo/smoke/overlap.csv) · [Smoke transfer results](lodo/smoke/metrics.csv)""")
     probe=get('protocol_invariant/probe')
     invprobe=probe[probe.rep=='invariant'].iloc[0]; flagprobe=probe[probe.rep=='no_flag'].iloc[0]
     save(out/'PROTOCOL_INVARIANT_FEATURES.md','Scheme-independent URL features',f"""The extractor parses the authority, path and query consistently for schemeless and explicit web URLs. It drops the scheme and fragment and preserves explicit port presence and numeric value, even for 80 and 443. Thus changing only the scheme keeps the entire vector fixed. Host, path, query, structural counts and string statistics retain legitimate correlations. Entropies are in bits; keyword and brand indicators use the fixed lists in the extractor. The digit ratio divides by at least one letter. Userinfo contributes a presence flag.
@@ -147,7 +153,7 @@ Platt improved the selected model's internal reliability measurements and worsen
     threshold_tab=table(['Strategy','Phresh recall / FPR','November recall / FPR','Phresh overshoot','Nov overshoot'],[[policy,
         paired(metric('phresh',name,policy).recall,metric('phresh',name,policy).fpr),paired(metric('expanded11',name,policy).recall,metric('expanded11',name,policy).fpr),
         pct(metric('phresh',name,policy).overshoot),pct(metric('expanded11',name,policy).overshoot)] for policy in ('T1','T2','T3','T4','T5')])
-    save(out/'ROBUST_THRESHOLDS.md','Threshold transfer and constraints',f"""The internal freeze precedes development scoring in Git history. T1 pools negatives. T2 assigns equal mass to supported source environments. T3 also constrains the pooled and each supported source FPR. T4 adds HTTP and HTTPS constraints. T5 uses a fixed 41-point grid. It takes the larger of a one-sided domain-sandwich normal bound and a Wilson bound using the Kish effective negative domain count, with a Bonferroni correction over environments and grid points. This is an approximate bound under clustered sampling. An environment requires at least 25 distinct negative domains; the absence of negative support for source 3 makes its FPR undefined. A cutoff above one denotes infeasibility or zero attainable recall.
+    save(out/'ROBUST_THRESHOLDS.md','Threshold transfer and constraints',f"""The internal freeze precedes development scoring in Git history. T1 pools negatives. T2 assigns equal mass to supported source environments. T3 also constrains the pooled and each supported source FPR. T4 adds HTTP and HTTPS constraints. {T5_DEVIATION} At each of 41 grid points it takes the larger of the two upper bounds. The Wilson calculation uses the Kish effective number of negative domains. This is an approximate bound under clustered sampling. An environment requires at least 25 distinct negative domains; the absence of negative support for source 3 makes its FPR undefined. A cutoff above one denotes infeasibility or zero attainable recall.
 
 {threshold_tab}
 
@@ -199,7 +205,9 @@ def write_main(out,lock,comp,compare,ltable,contrast,threshold_tab,qa,timings,di
     sranges=table(['Cohort','Seeds','Recall','FPR','Mapped cutoff'],ranges)
     sizes=table(['Cohort','Group','TP','FP','TN','FN','Domains'],[[c,g,*[int(metric(c,name,pol,g)[k]) for k in ('tp','fp','tn','fn','domains')]]
         for c in ('phresh','expanded11') for g in ('all','http','https')])
-    meta=[read_json(p) for p in [*(out/'artifacts').glob('*.json'),*(out/'lodo/selected_fits/artifacts').glob('*.json')]]
+    current = [p for p in (out/'artifacts').glob('*.json') if not p.stem.startswith(('lodo','size_reference'))]
+    meta = [read_json(p) for p in [*current, *(out/'lodo/corrected_fits/artifacts').glob('*.json'),
+                                   *(out/'lodo/selected_fits/artifacts').glob('*.json')]]
     fit=[m for m in meta if 'fit_seconds' in m];total=sum(m['fit_seconds'] for m in fit);peak=max(m['peak_rss_bytes'] for m in fit)/2**30
     st=get('results/stress');cm=read_json(out/'configs/freeze.json')
     role=get('results/splits-42');normalized=read_json(out/'results/migration_split.json')
@@ -208,6 +216,10 @@ def write_main(out,lock,comp,compare,ltable,contrast,threshold_tab,qa,timings,di
     q=read_json(out/'data_interventions/mining.json');cost=get('results/latency').set_index('model')
     lodo=get('lodo/metrics'); f4=lodo[(lodo.source==4)&(lodo.model=='F')&(lodo.budget==.05)&(lodo.group=='all')].set_index('cohort')
     probe=get('protocol_invariant/probe').set_index('rep');selected=get('thresholds/selection_history').iloc[0]
+    audited = get('thresholds/selection_audit').query('seed==42 and budget==0.05')
+    b5 = audited.query("model=='B' and policy=='T5'").iloc[0]
+    winner = audited[audited.corrected_rank==1].iloc[0]
+    rank_changes = int((audited.original_rank != audited.corrected_rank).sum())
     ni=ci[(ci.group=='all')&(ci.left=='ensemble/native')&(ci.right==name+'/'+pol)]
     assert len(ni)==2
     targets=[]
@@ -229,7 +241,7 @@ A cutoff can satisfy its training-domain validation budget and still flag too ma
 
 ## 3. Phase 2 evidence
 
-All 18 historical confusion matrices matched and seed-42 D reproduced the archived candidate. The native ensemble flipped on 80% of 580 November crawl pairs. Removing the explicit scheme flag in Phase 2 reduced that rate to 0.86%, while the remaining features still predicted scheme with AUC 0.942. These observations motivated measuring both exact invariance and external operating performance. [Phase 2 study](REPORT_PHASE_2.md) · [Replay verification](research/reproducibility/replay_verification.json)
+All 18 historical confusion matrices matched and seed-42 D reproduced the archived candidate. On the same 580 November crawl pairs, the matched Phase 2 D–E ablation reduced verdict flips from {pct(comp.loc[comp.model=='P2-D','flip'].item())} to {pct(comp.loc[comp.model=='P2-E','flip'].item())} when the explicit scheme feature was removed. The production ensemble flipped on {pct(comp.loc[comp.model=='ensemble','flip'].item())} of pairs. The remaining features still predicted scheme with AUC 0.942. These observations motivated measuring both exact invariance and external operating performance. [Phase 2 study](REPORT_PHASE_2.md) · [Replay verification](research/reproducibility/replay_verification.json)
 
 ## 4. Research questions and hypotheses
 
@@ -249,7 +261,7 @@ Combining sources retained {pop['rows']:,} keys, including {pop['multi_source']:
 
 ## 8. Leave-one-dataset-out evaluation
 
-**RQ8 partially supported.** Removing source 4 and all of its domains raised the invariant weighted model's FPR from {pct(f4.at['same_source_selection','fpr'])} in the matched-size same-source reference to {pct(f4.at['held_source','fpr'])} on transfer. Recall sometimes increased. Performance loss therefore depends on the source and error measure. Only four file collections and one leave-one-source-out seed were examined.
+**RQ8 partially supported.** The invariant weighted model's FPR was {pct(f4.at['same_source_selection','fpr'])} in the matched-size reference and {pct(f4.at['held_source','fpr'])} when tested on held-out source 4. Recall sometimes increased. Performance loss therefore depends on the source and error measure. Only four file collections and one leave-one-source-out seed were examined.
 
 {ltable}
 
@@ -269,7 +281,7 @@ Combining sources retained {pop['rows']:,} keys, including {pop['multi_source']:
 
 ## 12. Robust threshold selection
 
-**RQ12 partially supported.** The conservative T5 cutoff brought this model below 5% external FPR on both primary cohorts. Recall fell to {pct(t0.recall)} and {pct(t.recall)}. T3 and T4 did not contain the external overshoot. T5 uses an approximate simultaneous cluster bound; sparse environments and unobserved source shifts limit its interpretation.
+**RQ12 partially supported.** T2, T3 and T4 reduced the overshoot on both primary cohorts but exceeded the 5% budget. {T5_DEVIATION} The conservative cutoff brought this model below 5% external FPR on both primary cohorts. Recall fell to {pct(t0.recall)} and {pct(t.recall)}. T3 and T4 did not contain the external overshoot. T5 uses an approximate simultaneous cluster bound; sparse environments and unobserved source shifts limit its interpretation.
 
 {threshold_tab}
 
@@ -297,7 +309,7 @@ The intervals resample whole canonical domains with paired predictions 10,000 ti
 
 ## 15. Computational efficiency
 
-On this Apple Silicon host, {len(fit)} controlled, intervention and source-transfer fit receipts account for {total:.1f} cumulative fit-seconds, excluding extraction, diagnostics and the five full historical migration fits. Maximum recorded fit-process RSS was {peak:.2f} GiB. For the selected model, extraction, calibrated batch prediction and end-to-end time were {cost.at[name,'extract_us']:.2f}, {cost.at[name,'batch_us']:.2f} and {cost.at[name,'end_to_end_us']:.2f} µs/row at batch size 512, with five warm measured calls. The ensemble end-to-end time was {cost.at['ensemble','end_to_end_us']:.2f} µs/row. OS scheduling and separate timings can change their sum. The frozen binary has {cmp.bytes:,} bytes. [Latency and sizes]({scope}results/latency.csv) · [Stage wall times]({scope}results/stages.jsonl) · [Per-fit evidence]({scope}artifacts/)
+On this Apple Silicon host, {len(fit)} controlled, intervention and source-transfer fit receipts account for {total:.1f} cumulative fit-seconds, excluding extraction, diagnostics and the five full historical migration fits. Maximum recorded fit-process RSS was {peak:.2f} GiB. For the selected model, extraction, calibrated batch prediction and end-to-end time were {cost.at[name,'extract_us']:.2f}, {cost.at[name,'batch_us']:.2f} and {cost.at[name,'end_to_end_us']:.2f} µs/row at batch size 512, with five warm measured calls. The ensemble end-to-end time was {cost.at['ensemble','end_to_end_us']:.2f} µs/row. OS scheduling and separate timings can change their sum. The frozen binary has {cmp.bytes:,} bytes. [Latency and sizes]({scope}results/latency.csv) · [Stage wall times]({scope}results/stages.jsonl) · [Model fit evidence]({scope}artifacts/) · [Corrected transfer fits]({scope}lodo/corrected_fits/artifacts/)
 
 ## 16. Threats to validity
 
@@ -309,7 +321,7 @@ The bounded training and diagnostic samples, one seed per LODO fold, a fixed fea
 
 ## 18. Selected candidate and justification
 
-The frozen identifier is **{name}-42**, using source-frequency weights, invariant features, Platt scaling and {pol}. Its cutoff was {selected.t:.8f}, with {pct(selected.fpr)} pooled selection FPR, {pct(selected.recall)} selection recall and {pct(selected.worst_recall)} worst supported source recall. Selection used only the ranked internal constraints. External scores did not change the candidate or cutoff. It is a research comparator for a future study. [Complete selection history]({scope}thresholds/selection_history.csv) · [Frozen artifact and parameters](research/phase4/candidate.json)
+The frozen identifier is **{name}-42**, using source-frequency weights, invariant features, Platt scaling and {pol}. Its cutoff was {selected.t:.8f}, with {pct(selected.fpr)} pooled selection FPR, {pct(selected.recall)} selection recall and {pct(selected.worst_recall)} worst supported source recall. The frozen selection history used the minimum supported source recall. The corrected internal ranking also includes supported HTTP and HTTPS recall. P3-B/T5 changed from {pct(b5.archived_worst_recall)} to {pct(b5.worst_recall)}. Among {len(audited)} options at the primary budget, {rank_changes} rank positions changed. The corrected winner is {winner.model}-42/{winner.policy} with worst-environment recall {pct(winner.worst_recall)}. This candidate is registered for independent evaluation. [Corrected selection audit]({scope}thresholds/selection_audit.csv) · [Original selection history]({scope}thresholds/selection_history.csv) · [Frozen artifact and parameters](research/phase4/candidate.json)
 
 ## 19. Independent Phase 4 protocol
 

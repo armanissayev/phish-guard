@@ -1,19 +1,60 @@
 """Run both regression suites and independently check the frozen development evidence."""
+import hashlib
 import re
 import subprocess
 import sys
 import numpy as np
 import pandas as pd
-from data import HERE,digest,pool,read_json,write_json,check_split,feature_arrays,matrix,checksum
+from source_context import raw_source_domains, source_fold
+from data import HERE,REPS,digest,pool,read_json,write_json,check_split,feature_arrays,matrix,checksum
 from external import check_freeze,dev_frame,load_xgb
 from operating import apply,mappings,thresholds
-from common import ROOT
+from common import ROOT, COHORTS
 
 def suite(folder):
     result=subprocess.run([sys.executable,'-B','-m','unittest','discover','-s',str(folder),'-v'],
                           text=True,capture_output=True)
     if result.returncode or 'skipped=' in result.stderr:raise RuntimeError(result.stderr)
     return int(re.search(r'Ran (\d+) tests?',result.stderr)[1])
+
+def verify_transfer(out, data, arrays):
+    audits = pd.read_csv(out/'lodo/overlap.csv').set_index('source')
+    metrics = pd.read_csv(out/'lodo/metrics.csv',float_precision='round_trip')
+    metrics = metrics.query("design=='lodo' and cohort=='held_source' and group=='all'")
+    selected_path = out/'lodo/selected_transfer.csv'
+    selected = pd.read_csv(selected_path,float_precision='round_trip') if selected_path.exists() else None
+    count = 0
+    for source in range(1,5):
+        _, _, (held, features), _, audit = source_fold(data, arrays, source, out.name=='smoke')
+        for key, value in audit.items():
+            if key != 'source' and audits.loc[source,key] != value:
+                raise ValueError(f'Source {source} audit mismatch: {key}')
+        def check(decisions, row):
+            actual = np.bincount(2*held.y.to_numpy()+decisions,minlength=4)
+            if not np.array_equal(actual,[row.tn,row.fp,row.fn,row.tp]):
+                raise ValueError(f'Source {source} confusion matrix mismatch')
+        for name, rep in REPS.items():
+            m = load_xgb(out/'lodo/corrected_fits/artifacts'/f'lodo{source}-{name}.ubj')
+            scores = m.predict_proba(matrix(features,rep))[:,1]
+            rows = metrics[(metrics.source==source)&(metrics.model==name)]
+            assert len(rows)==3
+            for row in rows.itertuples():
+                check(scores>=row.cutoff,row)
+                count += 1
+        if selected is not None:
+            root = out/'lodo/selected_fits'
+            receipt = read_json(root/'rules.json')[str(source)]
+            model = load_xgb(root/'artifacts'/f'source-held-{source}.ubj')
+            scores = apply(model.predict_proba(matrix(features,'invariant'))[:,1],
+                           receipt['calibration'],receipt['parameters'])
+            rows = selected[selected.source==source].set_index('budget')
+            for rule in receipt['cutoffs']:
+                row = rows.loc[rule['budget']]
+                assert row.cutoff == rule['t']
+                check(scores>=rule['t'],row)
+                count += 1
+    return count
+
 
 def verify(out):
     historical=suite(HERE.parent/'tests');current=suite(HERE/'tests')
@@ -36,18 +77,26 @@ def verify(out):
             s=apply(m.predict_proba(x[t])[:,1],method,learned[method])
             assert thresholds(pooldf.iloc[t],s)==r['cutoffs']
             recomputed+=len(r['cutoffs'])
-    audit=pd.read_csv(out/'lodo/overlap.csv')
-    assert len(audit)==4 and (audit.fit_test_domain_overlap==0).all()
+    transfer_checks = verify_transfer(out, pooldf, ar)
     checked_models=0
-    for file in [*(out/'artifacts').glob('*.json'),*(out/'lodo/selected_fits/artifacts').glob('*.json')]:
+    for file in [*(out/'artifacts').glob('*.json'),*(out/'lodo/selected_fits/artifacts').glob('*.json'),*(out/'lodo/corrected_fits/artifacts').glob('*.json')]:
         assert read_json(file)['sha256']==digest(file.with_suffix('.ubj'))
         checked_models+=1
     records=pd.read_csv(out/'results/development.csv',float_precision='round_trip')
     name=f['model'];model=load_xgb(out/'artifacts'/f'{name}-42.ubj')
     r=read_json(out/'thresholds/rules-42.json')[name];method=r['chosen_calibration'];fields=['tn','fp','fn','tp']
-    ex=set(pd.read_pickle(out/'work/domain_sources.pkl').index);checks=0
-    for cohort in ('phresh','expanded11'):
-        meta=dev_frame(cohort,ex,out.name=='smoke');arr=feature_arrays(meta.url)
+    ex=raw_source_domains();checks=0
+    mined = set(pd.read_csv(out/'data_interventions/mined_membership.csv').domain_sha256)
+    if any(hashlib.sha256(s.encode()).hexdigest() in mined for s in ex):
+        raise ValueError('Mining pool overlaps the complete source-domain inventory')
+    cohorts = pd.read_csv(out/'results/development_membership.csv').set_index('cohort')
+    for cohort in COHORTS:
+        meta=dev_frame(cohort,ex,out.name=='smoke')
+        if checksum(meta.key) != cohorts.at[cohort,'keys_sha256']:
+            raise ValueError(f'Changed external membership: {cohort}')
+        if cohort not in ('phresh','expanded11'):
+            continue
+        arr=feature_arrays(meta.url)
         scores=apply(model.predict_proba(matrix(arr,r['rep']))[:,1],method,r['calibrators'][method])
         for rule in r['cutoffs']:
             step=scores>=rule['t']
@@ -59,5 +108,6 @@ def verify(out):
     if out.name!='smoke':
         assert digest(HERE.parent/'phase4/candidate.ubj')==read_json(out/'artifacts'/f'{name}-42.json')['sha256']
     write_json(out/'results/qa.json',dict(phase3_tests=current,historical_tests=historical,backend_prediction='passed',
-        verified_model_files=checked_models,recomputed_validation_thresholds=recomputed,full_partitions_checked=len(f['seeds'])*5,lodo_folds=len(audit),
+        verified_model_files=checked_models,recomputed_validation_thresholds=recomputed,full_partitions_checked=len(f['seeds'])*5,lodo_folds=4,
+        raw_source_domains=len(ex),recomputed_held_source_matrices=transfer_checks,
         independently_recomputed_primary_cohort_matrices=checks,immutable_freeze_valid=True))

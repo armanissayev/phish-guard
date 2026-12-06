@@ -16,15 +16,19 @@ curl -fL https://snapshot.debian.org/archive/debian/20230612T000000Z/dists/bookw
 
 ## Execution
 
-From the repository root, run a smaller isolated smoke pass, then run or resume named stages. The default full seeds are 42, 123 and 2026. Source diagnostics and LODO use seed 42. On fresh inputs, prepare verifies source fingerprints and stores normalized observations, all memberships, the raw domain index, and both feature matrices locally. Each subsequent computational stage validates its input-cache hashes. Each model receipt identifies fit rows, stopping rows, weights, representation and parameters. Exact matching fitted artifacts are reused. Estimator randomness is fixed. Finite historical full-budget fits are separate from the bounded Phase 3 fits.
+The canonical primary benchmark and candidate freeze are archived at `387e50d`. The corrections use separate transfer-model receipts and score source-local spellings. A full-file exclusion pass runs in both smoke and full mode. The original feature extractor, primary partitions, candidate, selection history, and three threshold files remain available at their registered paths. The selection audit independently recomputes the validation ranking using the frozen cutoffs.
+
+For a checkout with the fitted artifacts and prepared caches, reproduce the review corrections from the repository root:
 
 ```bash
-research/.venv/bin/python -B research/phase3/run.py all --smoke --seeds 42
-research/.venv/bin/python -B research/phase3/run.py prepare migration diagnostics lodo
-research/.venv/bin/python -B research/phase3/run.py train freeze --seeds 42 123 2026
-research/.venv/bin/python -B research/phase3/run.py evaluate supplement transfer qa report
+research/.venv/bin/python -B research/phase3/run.py lodo qa report --smoke --seeds 42
+research/.venv/bin/python -B research/phase3/run.py lodo transfer selection-audit qa report
 research/.venv/bin/python -B research/phase3/package.py --verify-registered
 research/.venv/bin/python -B research/phase4/evaluate.py verify
 ```
+
+The first command expects the smoke caches, trained models and development tables from the small run. In a fresh checkout, use `run.py all --smoke --seeds 42` to create them first. The committed smoke transfer evidence is a copy of `smoke/lodo/{metrics,overlap,splits}.csv` and `smoke/results/qa.json` in `lodo/smoke/`.
+
+For a full rebuild from raw inputs, generate the historical fitted binaries in a separate checkout at `23ba197` using its documented `prepare migration diagnostics lodo` and `train freeze --seeds 42 123 2026` stages. Preserve its Phase 2 prerequisites and pinned Debian inputs. In the current checkout, run `run.py prepare` using the same raw inputs, and copy only the resulting binary models from the historical checkout’s `research/phase3/artifacts/` to the corresponding directory here. The committed receipts retain the original timings and hashes. Run the corrected full command above. To recompute the external development scoring as well, run `run.py evaluate supplement` before the report. The full training and freeze stages reuse an existing registered freeze and verify its fingerprints. Smoke fits and their own registration stay under `smoke/`.
 
 The report stage regenerates the main and topic reports, model comparison, diagnostics plots and figures. Result rows record their cohort, operating policy, budget and seed. Local elapsed times and CPU timings can vary. Full model binaries are cached under artifacts; only the selected independent-evaluation binary is distributed. Preserve the inputs, the committed freeze, and the research reports when reproducing in a separate checkout. Phase 4 has its own [collection and power protocol](../phase4/EVALUATION_PROTOCOL.md).

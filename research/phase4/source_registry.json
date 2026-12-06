@@ -1,0 +1,16 @@
+{
+  "historical_sources": {
+    "dataset1": ["dataset1.csv"],
+    "dataset2": ["dataset2.csv"],
+    "dataset3": ["dataset3.csv"],
+    "dataset4": ["dataset4.csv"],
+    "phreshphish": ["test_url_metadata.csv.gz", "phishdetecting"],
+    "phishtank": ["phishtank.csv.gz"],
+    "tranco": ["Y8JGG", "JZWZY"],
+    "commoncrawl": ["Common Crawl", "CC-MAIN-2026-43", "CC-MAIN-2026-47"],
+    "debian": ["Debian Bookworm", "Packages.xz"],
+    "kaggle-phishing-site-urls": ["phishing-site-urls"]
+  },
+  "independent_sources": [],
+  "approved_frames": {}
+}

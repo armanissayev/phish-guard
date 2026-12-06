@@ -2,7 +2,7 @@
 import argparse
 import csv
 import gzip
-import hashlib
+import re
 import json
 import math
 import sys
@@ -16,6 +16,7 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/'phase3'))
 from data import identity,invariant,read_json,digest,checksum,parse
 from operating import apply,counts
+from source_context import recover_domain
 from evaluation import bootstrap
 from models import legacy_predictions,original_models
 from features import feature_frame
@@ -31,8 +32,16 @@ def power():
     return [dict(endpoint=n,independent_rows=math.ceil(v),cluster_adjusted_rows=math.ceil(v*1.2),
                  minimum_domains_at_two_each=math.ceil(v*1.2/2)) for n,v in rows]
 
+# SHA-256 of the complete candidate.json committed at 387e50d, including its
+# model and feature digests, calibration coefficients and every operating rule.
+REGISTERED_CANDIDATE_SHA256 = '0086c210221a6d84f6726776dd638e2f69df8ee894846e2423f95604423609d4'
+
+
 def verify():
-    f=read_json(HERE/'candidate.json')
+    manifest = HERE/'candidate.json'
+    if digest(manifest) != REGISTERED_CANDIDATE_SHA256:
+        raise ValueError('Candidate manifest differs from the registered Phase 3 freeze')
+    f=read_json(manifest)
     if digest(HERE/'candidate.ubj')!=f['sha256'] or digest(HERE.parent/'phase3/data.py')!=f['feature_code_sha256']:
         raise ValueError('Frozen candidate or extraction code mismatch')
     return f
@@ -65,16 +74,69 @@ def excluded():
     result=set()
     for u in all_urls():
         try:result.add(identity(u)[1])
-        except ValueError:continue
+        except ValueError:
+            domain = recover_domain(u)
+            if domain:
+                result.add(domain)
     return result
 
-def verify_packet(frame,cutoff,blocked):
+def registered_frames(spec, registry):
+    """Resolve packet frame IDs only through the separately reviewed registry."""
+    def alias(name):
+        return re.sub(r'[^a-z0-9]', '', name.casefold())
+
+    historical = {alias(name) for key, names in registry['historical_sources'].items()
+                  for name in [key, *names]}
+    independent = set(registry['independent_sources'])
+    if any(not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', key) or alias(key) in historical
+           for key in independent):
+        raise ValueError('Invalid or historical independent source ID')
+    requested = spec.get('registered_frames')
+    if not isinstance(requested, dict) or not requested:
+        raise ValueError('Register approved sampling frames before evaluation')
+    frames = {}
+    prior_hashes = set(read_json(HERE.parent/'configs/historical_sources.json')['files'].values())
+    for frame_id, fingerprint in requested.items():
+        entry = registry['approved_frames'].get(frame_id)
+        if entry is None or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',frame_id):
+            raise ValueError('Unapproved sampling frame')
+        if (not isinstance(fingerprint, str) or not re.fullmatch(r'[0-9a-f]{64}', fingerprint)
+                or fingerprint != entry['sampling_frame_sha256'] or fingerprint in prior_hashes):
+            raise ValueError('Unregistered or previously used sampling-frame fingerprint')
+        origins = entry['upstream_source_ids']
+        if (not isinstance(origins, list) or not origins or not set(origins) <= independent
+                or entry['source_id'] not in independent):
+            raise ValueError('Sampling frame lacks independently registered provenance')
+        frames[frame_id] = entry
+    return frames
+
+
+def verify_frame_membership(frame, frames, directory):
+    if 'sampling_frame_id' not in frame or not frame.sampling_frame_id.isin(frames).all():
+        raise ValueError('Packet must identify a registered sampling frame for every row')
+    for frame_id, entry in frames.items():
+        path = directory / (frame_id + '.csv')
+        if digest(path) != entry['sampling_frame_sha256']:
+            raise ValueError('Sampling-frame bytes differ from the approved registry')
+        inventory = pd.read_csv(path, dtype=str, usecols=['source','source_record'])
+        if (not inventory.source.eq(entry['source_id']).all() or inventory.source_record.isna().any()
+                or inventory.source_record.duplicated().any()):
+            raise ValueError('Invalid source records in approved sampling frame')
+        rows = frame[frame.sampling_frame_id == frame_id]
+        if not rows.source.eq(entry['source_id']).all() or not rows.source_record.isin(inventory.source_record).all():
+            raise ValueError('Packet record absent from its registered source and frame')
+
+
+def verify_packet(frame,cutoff,blocked,end=None):
     required={'url','y','observed_at','label_quality','source','source_record','sampling_weight'}
     if not required<=set(frame):raise ValueError('Incomplete evaluator packet')
     if not set(frame.y)<= {0,1} or frame.y.isna().any():raise ValueError('Unsupported label')
     if frame[list(required)].isna().any().any() or not (frame.sampling_weight==1).all():raise ValueError('Missing provenance or unequal inclusion weights')
     dates=pd.to_datetime(frame.observed_at,utc=True,errors='raise')
+    if dates.isna().any():raise ValueError('Missing observation timestamp after parsing')
     if (dates.dt.date<cutoff).any():raise ValueError('Temporal overlap')
+    if end is not None and (end < cutoff or (dates.dt.date>end).any()):
+        raise ValueError('Observation after registered window')
     if not (frame.label_quality=='adjudicated').all():raise ValueError('Unadjudicated reference label')
     keys,domains,schemes=zip(*(identity(u) for u in frame.url))
     if set(domains)&blocked or len(set(keys))!=len(keys):raise ValueError('Domain or normalized URL overlap')
@@ -95,18 +157,14 @@ def main():
     if not args.packet or not args.manifest:p.error('A custodian packet and preregistered manifest are required')
     spec=read_json(args.manifest)
     if digest(args.packet)!=spec['packet_sha256']:raise ValueError('Packet fingerprint mismatch')
-    sources=set(spec['registered_sources'])
-    previous={'dataset1','dataset2','dataset3','dataset4','phreshphish','phishtank','tranco','commoncrawl','debian'}
-    if not sources or {str(s).strip().lower() for s in sources}&previous:
-        raise ValueError('Registry must identify independently acquired sources')
+    frames = registered_frames(spec, read_json(HERE/'source_registry.json'))
     start=max(date(2027,1,1),date.fromisoformat(spec['registered_start']))
     blocked=excluded()
     if checksum(sorted(blocked))!=read_json(HERE/'exclusions.json')['ordered_domain_sha256']:
         raise ValueError('Exclusion inventory differs from registered version')
-    d=verify_packet(pd.read_csv(args.packet),start,blocked)
-    if not set(d.source)<=sources:raise ValueError('Unregistered acquisition source')
-    if (pd.to_datetime(d.observed_at,utc=True).dt.date>date.fromisoformat(spec['registered_end'])).any():
-        raise ValueError('Observation after registered window')
+    packet = pd.read_csv(args.packet,dtype={'source_record':str,'source':str,'sampling_frame_id':str})
+    d=verify_packet(packet,start,blocked,date.fromisoformat(spec['registered_end']))
+    verify_frame_membership(d, frames, args.manifest.parent/'frames')
     benign=d[d.y==0]
     if not set(benign.scheme)<={'http','https'}:raise ValueError('Unregistered negative scheme')
     for scheme,quota in [('http',1038),('https',2190)]:

@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
-STAGES=['prepare','migration','diagnostics','lodo','train','freeze','evaluate','supplement','transfer','qa','report']
+STAGES=['prepare','migration','diagnostics','lodo','train','freeze','evaluate','supplement','transfer','selection-audit','qa','report']
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('stages',nargs='*',default=STAGES)
@@ -47,6 +47,9 @@ def main():
         elif stage=='transfer':
             from transfer import transfer
             transfer(out,args.seeds,args.smoke)
+        elif stage=='selection-audit':
+            from selection_audit import audit_selection
+            audit_selection(out,args.seeds)
         elif stage=='qa':
             from verify import verify
             verify(out)

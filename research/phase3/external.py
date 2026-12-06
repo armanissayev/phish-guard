@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from xgboost import XGBClassifier
+from source_context import raw_source_domains
 from data import (COLS,HERE,SOURCES,checksum,digest,feature_arrays,identity,matrix,parse,pool,read_json,take,write_json)
 from common import COHORTS,EXTENDED,load_data
 from diagnostics import distributions
@@ -62,7 +63,7 @@ def predict_legacy(name,old,urls,arrays):
 def evaluate(out,seeds,smoke):
     f=check_freeze(out,seeds); p2=HERE.parent; primary=f['policy']; chosen=f['model']
     hist=read_json(p2/'ablation/thresholds-42.json'); old,_=original_models()
-    dtrain,train_arrays=pool(out); ex=set(pd.read_pickle(out/'work/domain_sources.pkl').index)
+    dtrain,train_arrays=pool(out); ex=raw_source_domains()
     mined_path=out/'data_interventions/mined_membership.csv'
     mined_domains=set(pd.read_csv(mined_path).domain_sha256) if mined_path.exists() else set()
     metrics=[];cal=[];curves=[];intervals=[];latency=[];pairs=[];audit=[];drift=[];stress=[];prev_month={}

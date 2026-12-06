@@ -107,9 +107,11 @@ def robustness(df,s,t,b=.05,support=25):
     selected={k:r for k,r in env.items() if k=='all' or (k!='schemeless' and
               df.domain[(df.y==0)&(next(mask for key,mask in environments(df) if key==k))].nunique()>=support)}
     excess=max([0.,*[r['fpr']-(.1 if k=='http' else b) for k,r in selected.items() if np.isfinite(r['fpr'])]])
-    recalls=[r['recall'] for k,r in env.items() if k.startswith('source') and r['tp']+r['fn']>=support]
+    eligible_recalls = {k:r['recall'] for k,r in env.items()
+                        if (k.startswith('source') or k in ('http','https')) and r['tp']+r['fn']>=support}
+    source_recalls = [v for k,v in eligible_recalls.items() if k.startswith('source')]
     return dict(passes=bool(excess<=1e-12 and env['all']['recall']>0 and np.isfinite(env['all']['fpr'])),
-                excess=excess,worst_recall=min(recalls,default=0.),macro_recall=np.mean(recalls) if recalls else np.nan,
+                excess=excess,worst_recall=min(eligible_recalls.values(),default=0.),macro_recall=np.mean(source_recalls) if source_recalls else np.nan,
                 recall=env['all']['recall'],fpr=env['all']['fpr'],http_fpr=env.get('http',{}).get('fpr',np.nan),
                 https_fpr=env.get('https',{}).get('fpr',np.nan))
 

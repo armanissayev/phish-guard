@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from source_context import raw_source_domains
 from data import HERE,checksum,digest,feature_arrays,identity,parse,read_json,write_json
 from reproducibility.snapshot import monthly_records
 
@@ -18,15 +19,7 @@ def catalog(out,smoke):
         return None
     if digest(package)!=PACKAGES_SHA or not re.search(r'^ '+PACKAGES_SHA+r'\s+\d+ main/binary-amd64/Packages.xz$',release.read_text(),re.M):
         raise ValueError('Debian snapshot integrity failure')
-    domain_ref=pd.read_pickle(out/'work/domain_sources.pkl')
-    excluded=set(domain_ref.index)
-    if smoke:
-        # The small run still excludes the full raw source domain inventory.
-        from prepare import reference_groups
-        from training_data import training_urls
-        full_path=HERE/'work/domain_sources.pkl'
-        if full_path.exists(): excluded.update(pd.read_pickle(full_path).index)
-        else: excluded.update(reference_groups(training_urls())[1])
+    excluded=set(raw_source_domains())
     import gzip,csv
     from common import COHORTS
     for cohort in COHORTS:
