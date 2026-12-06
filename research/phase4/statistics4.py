@@ -1,5 +1,5 @@
 """Design-conditional summaries for the locked model pair."""
-import re
+import json
 import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score
@@ -10,6 +10,10 @@ from data import parse
 from inventory import token
 
 SPEC = read_json(HERE/'sampling.json')
+
+
+def hash_order(value):
+    return token(json.dumps([SPEC['seed'], value], separators=(',', ':'), ensure_ascii=False))
 
 
 def ratio(a,b):
@@ -91,7 +95,7 @@ def groups(frame):
                       ('auth_terms',frame.url.str.contains('login|verify|auth|account|password',case=False))]:
         yield name,np.asarray(mask)
         yield 'without_'+name,~np.asarray(mask)
-    for field,values in [('source',frame.source),('utc_month',pd.to_datetime(frame.observed_at,format='ISO8601',utc=True).dt.strftime('%Y-%m'))]:
+    for field,values in [('source',frame.source),('utc_month',frame.utc_month)]:
         for value in sorted(values.unique()):
             yield field+'/'+value,(values==value).to_numpy()
 

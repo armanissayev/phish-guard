@@ -25,6 +25,11 @@
       "action": "historical and synthetic regression suites",
       "receipt": "tests.json",
       "independent_scoring": false
+    },
+    {
+      "action": "post-review historical scoring and byte-for-byte comparison",
+      "receipt": "review_replay.json",
+      "independent_scoring": false
     }
   ],
   "hardware": {

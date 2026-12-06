@@ -88,31 +88,31 @@
       "rows": 95969,
       "invalid_keys": 0,
       "unrecoverable_domains": 0,
-      "sha256": "08d5c90cb1fcf64ab243473cd06ae54e7dfc316895c8aef8c04e328e635463a1"
+      "csv_content_sha256": "9805c884b904841ca1d18e373bcb57b6bb97bfe231ea050566ff8b573db28739"
     },
     "development/pilot10": {
       "rows": 399,
       "invalid_keys": 0,
       "unrecoverable_domains": 0,
-      "sha256": "08e59985bde72ef110bb6ce11164bff490ea70ef29f686c4508604df40b1dae7"
+      "csv_content_sha256": "54c0d2c6fad37d4b136fda4e117001c6edd109e069a730711fc1fb1c395029be"
     },
     "development/pilot11": {
       "rows": 1325,
       "invalid_keys": 0,
       "unrecoverable_domains": 0,
-      "sha256": "073bad0ef4ff65e275dac62b0f75551a86fcfb2e8544f7b8c1ae3e19183bd559"
+      "csv_content_sha256": "053797c4ac222888a1bcdf14fa78de40ab31941fe526920a94d3e300a3cb2971"
     },
     "development/expanded10": {
       "rows": 2430,
       "invalid_keys": 0,
       "unrecoverable_domains": 0,
-      "sha256": "d4a27b43a4e0fe882ce117cf7b23d1986ce8633c33aadd54f3ff0ae9703ae24d"
+      "csv_content_sha256": "9c89ae11d172506a70e459f4dcd0ee1a014e3bf07cdefb0ffcfc150af8cc9702"
     },
     "development/expanded11": {
       "rows": 3370,
       "invalid_keys": 0,
       "unrecoverable_domains": 0,
-      "sha256": "31975c75beb8a519c095ac0837f1e46009fc666ed559c04d615ed7698fb3b8c1"
+      "csv_content_sha256": "e90311cfb06d1c8865925e6040472eab05d0578b3d67506482ee1dc65ec4cfaf"
     },
     "observed_pairs": {
       "rows": 2198,
@@ -131,5 +131,11 @@
   "domains": 412548,
   "raw_digest_set_sha256": "f86d2037cc3396f1ad2d9b7a1d68bc54ef4ea8df0f6d2b2ccfd4e25825c694ca",
   "key_digest_set_sha256": "e18b32c4a509249a06041721e64f9ab421bea896944bd065a5432886ecefc4cf",
-  "ordered_domain_sha256": "14eea7a93b06032daac1933756f3de8aa674fde027132066fa9c401360975a16"
+  "ordered_domain_sha256": "14eea7a93b06032daac1933756f3de8aa674fde027132066fa9c401360975a16",
+  "isolation": {
+    "keys": 1797098,
+    "domains": 412548,
+    "key_digest_set_sha256": "0e58910d8293dc9aec6b988a538e9666fcdfae85a7892d541651e900b39e7dec",
+    "ordered_domain_sha256": "4e09033436db99c34e8cd2f0c9007432688054451aac534766925cb3384960d1"
+  }
 }

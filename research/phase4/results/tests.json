@@ -1,5 +1,5 @@
 {
-  "finished_at": "2026-12-06T19:05:50.732642+00:00",
+  "finished_at": "2026-12-06T19:25:15.808357+00:00",
   "python": "3.12.6",
   "suites": [
     {
@@ -24,6 +24,7 @@
         "test_duplicates_and_conflicts",
         "test_features",
         "test_isolation_and_seed",
+        "test_label_mapping_and_api",
         "test_metrics",
         "test_normalization",
         "test_protocol",
@@ -38,6 +39,7 @@
         "test_bootstrap_paired_mixed_label_clusters",
         "test_calibration_isolation_and_monotonicity",
         "test_multiple_sources_and_conflicts",
+        "test_native_api_and_frozen_candidate",
         "test_temporal_and_holdout_guard",
         "test_threshold_constraints_ties_and_infeasibility",
         "test_weights_and_overlap_purge",
@@ -59,22 +61,32 @@
     },
     {
       "suite": "research/phase4/tests",
-      "passed": 9,
+      "passed": 19,
       "test_cases": [
+        "test_cache_hash_survives_recompression",
+        "test_ipv6_aliases_share_exclusion_key_cap_and_cluster",
+        "test_pairs_only_replace_the_explicit_outer_scheme",
         "test_impact",
         "test_paired_mixed_clusters",
         "test_population_exclusions",
         "test_threshold_equality_and_ni_boundary",
         "test_weighted_counts_and_undefined",
+        "test_binary_reviews_require_record_bound_evidence",
         "test_blinded_disagreement_needs_resolution",
+        "test_conflicting_copy_quarantines_the_entire_key",
+        "test_full_registry_chronology_precedes_filtering",
+        "test_handoff_requires_trusted_signature",
         "test_manifest_and_evidence_integrity",
+        "test_release_is_registered_for_each_selected_frame",
+        "test_reviewer_and_custodian_aliases_are_rejected",
+        "test_reviews_wait_for_window_close",
         "test_sealed_end_to_end",
         "test_window_and_review_separation"
       ],
       "failures": 0
     }
   ],
-  "tests_passed": 52,
+  "tests_passed": 62,
   "backend_prediction": "passed",
   "evidence_scope": "engineering, synthetic fixtures and historical data"
 }

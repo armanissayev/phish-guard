@@ -16,8 +16,11 @@ def main():
         result=subprocess.run(cmd,cwd=ROOT,text=True,capture_output=True)
         if result.returncode or 'skipped=' in result.stderr:
             raise RuntimeError(result.stderr)
-        names=re.findall(r'^(test_\S+) \(.*?\) .*?ok$',result.stderr,re.M)
+        # Successful tests can emit a warning between the test name and "ok".
+        names=re.findall(r'^(test_\S+) \([^)]+\)',result.stderr,re.M)
         count=int(re.search(r'Ran (\d+) tests?',result.stderr)[1])
+        if len(names) != count:
+            raise RuntimeError('Incomplete test-case receipt: ' + result.stderr)
         results.append(dict(suite=str(suite.relative_to(ROOT)),passed=count,test_cases=names,failures=0))
     check=subprocess.run([sys.executable,'-B','backend/test_predict.py'],cwd=ROOT,text=True,capture_output=True,check=True)
     if 'Test completed successfully!' not in check.stdout: raise RuntimeError('Backend check did not finish')

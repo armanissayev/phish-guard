@@ -1,6 +1,6 @@
 {
   "study": "PhishGuard Phase 4",
-  "as_of_utc": "2026-12-06T19:05:50.732642+00:00",
+  "as_of_utc": "2026-12-06T19:25:43.392739+00:00",
   "outcome": "E",
   "engineering": "verified on historical and synthetic data",
   "scientific": "pending independent evaluation",
@@ -30,7 +30,8 @@
     "power": "power_audit.csv",
     "qa": "tests.json",
     "independent_results": "independent_results.csv",
-    "claims": "claims_registry.csv"
+    "claims": "claims_registry.csv",
+    "post_review_replay": "review_replay.json"
   },
   "blockers": [
     "authorized independent custodian and blinded reviewers",

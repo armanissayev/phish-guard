@@ -2,6 +2,7 @@
 import argparse
 import json
 import platform
+import re
 import resource
 import time
 from datetime import datetime, timezone
@@ -10,12 +11,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from custody import HERE, PACKET, SPEC, instant, locked, packet_bytes, prepare, require
+from handoff import HERE, read_handoff
 from frozen import load, predict, verify_files
 from common import digest, read_json
-from data import invariant, parse
+from data import invariant
 from statistics4 import compare, targets, metrics, interval, paired_rates
-from custody import hash_order
+from statistics4 import SPEC, hash_order
 
 
 def protocol_pairs(frame,bundle,cutoff):
@@ -23,11 +24,13 @@ def protocol_pairs(frame,bundle,cutoff):
     original=[]
     for r in frame.itertuples():
         if r.scheme not in ('http','https'): continue
-        # Preserve explicit port spelling, path, query and fragment in this comparison.
-        if '://' not in r.url: continue
-        other=r.url.split('://',1)[1]
-        month=instant(r.observed_at).strftime('%Y-%m')
-        seen.setdefault((month,other),{})[r.scheme]=r.url
+        # Only an explicit outer scheme can be replaced. Keep the entire original
+        # authority (including ports), path, query and fragment for exact pairing.
+        match = re.match(r'^(https?)://([^/?#\\]+)(.*)$', r.url, flags=re.IGNORECASE)
+        if not match or match[1].lower() != r.scheme:
+            continue
+        other = match[2] + match[3]
+        seen.setdefault((r.utc_month, other), {})[r.scheme] = r.url
         original.append((r.url,('https' if r.scheme=='http' else 'http')+'://'+other))
     captured=[(v['http'],v['https']) for v in seen.values() if len(v)==2]
     def measure(pairs):
@@ -57,21 +60,9 @@ def sensitivity(frame,prob,native_score,dec,threshold):
     return output
 
 
-def evaluate_seal(directory,seal_sha,plan_sha,registry_sha,now):
-    start=time.perf_counter()
-    seal=json.loads(locked(directory/'seal.json',seal_sha))
-    require(seal['state']=='sealed' and instant(seal['sealed_at'])<=now,'Unsealed or future packet')
-    names={'plan.json','registry.json','registry_receipt.json','reviews.csv','packet.csv'}
-    require(set(seal['files'])==names and seal['files']['plan.json']==plan_sha and seal['files']['registry.json']==registry_sha,
-            'Seal differs from externally registered plan or frames')
-    for name in names: locked(directory/name,seal['files'][name])
-    plan=read_json(directory/'plan.json')
-    require(seal['version']==plan['version'] and digest(HERE/'FROZEN_MODEL_MANIFEST.json')==seal['model_manifest_sha256'],
-            'Unregistered dataset or evaluation release')
-    frame,receipt=prepare(directory,plan_sha,registry_sha,instant(seal['sealed_at']),True)
-    require(packet_bytes(frame)==locked(directory/'packet.csv',seal['files']['packet.csv']) and receipt==seal['summary'],
-            'Packet or custody receipt does not reproduce')
-    for name in names: locked(directory/name,seal['files'][name])
+def evaluate_seal(directory, seal_sha, plan_sha, registry_sha, now, signers, custodian):
+    start = time.perf_counter()
+    frame, seal = read_handoff(directory, seal_sha, plan_sha, registry_sha, now, signers, custodian)
     config=verify_files(read_json(HERE/'FROZEN_MODEL_MANIFEST.json'))
     bundle=load()
     prob,score,dec,_,timing=predict(frame.url,bundle)
@@ -84,7 +75,7 @@ def evaluate_seal(directory,seal_sha,plan_sha,registry_sha,now):
             result['sensitivity']=sensitivity(frame,prob,score,dec,rule['t'])
             result['protocol_pairs']=protocol_pairs(frame,bundle,rule['t'])
         outputs[str(rule['budget'])]=dict(cutoff=rule['t'],**result)
-    return dict(study='independent_case_control',version=plan['version'],seal_sha256=seal_sha,qa=receipt,
+    return dict(study='independent_case_control',version=seal['version'],seal_sha256=seal_sha,qa=seal['summary'],
                 results=outputs,seconds=time.perf_counter()-start,language=platform.python_version(),
                 platform=platform.platform(),peak_rss_native_units=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
                 timing=dict(rows=len(frame),**timing))
@@ -95,6 +86,8 @@ def main():
     p.add_argument('directory',type=Path)
     for name in ('plan','registry','seal'): p.add_argument('--'+name+'-sha256',required=True)
     p.add_argument('--log',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--allowed-signers', type=Path, required=True)
+    p.add_argument('--custodian', required=True)
     args=p.parse_args()
     now=datetime.now(timezone.utc)
     event=dict(invoked_at=now.isoformat(),seal_sha256=args.seal_sha256,plan_sha256=args.plan_sha256,
@@ -103,7 +96,7 @@ def main():
         with args.log.open('a') as stream: stream.write(json.dumps(dict(event,status=status,**extra))+'\n')
     log('started')
     try:
-        result=evaluate_seal(args.directory,args.seal_sha256,args.plan_sha256,args.registry_sha256,now)
+        result=evaluate_seal(args.directory,args.seal_sha256,args.plan_sha256,args.registry_sha256,now,args.allowed_signers,args.custodian)
         encoded=json.dumps(result,indent=2,allow_nan=False)
         with args.output.open('x') as stream: stream.write(encoded+'\n')
     except Exception as exc:

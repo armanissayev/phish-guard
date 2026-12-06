@@ -1,0 +1,17 @@
+{
+  "reference": "8d2235a",
+  "model_manifest_sha256": "66fc2e2a79ae9934aa763ef34dc41264b33e28735a85d4061f0d1e13fd8807fb",
+  "started_utc": "2026-12-06T19:25:03.727363+00:00",
+  "finished_utc": "2026-12-06T19:25:43.392739+00:00",
+  "matching_tables_sha256": {
+    "historical_replay.csv": "0a8c4f7fd7ecba9f93e8793111ffaaaedef9c592e6cc7bed39f398dbd7cfa189",
+    "historical_intervals.csv": "1b7b61da94fb483c5eb87f5d8206716669bf8eb0de6f1ed12e53435b08c1f18d"
+  },
+  "matched_matrices": 48,
+  "checked_native_api_rows": 99339,
+  "historical_observed_pair_flips": {
+    "pairs": 580,
+    "source": 0,
+    "ensemble": 464
+  }
+}

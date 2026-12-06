@@ -49,7 +49,7 @@ def manifest():
            *(HERE.parent/p for p in ['common.py','models.py','evaluation.py','configs/historical_sources.json',
              'reproducibility/manifest.json','reproducibility/training_sources.json','reproducibility/snapshot.py','reproducibility/snapshot_manifest.json']),
            *(P3/p for p in ['source_context.py','operating.py','mining.py','results/population.json']),
-           *(HERE/p for p in ['inventory.py','frozen.py','statistics4.py','custody.py','run_validation.py','verification.py'])]
+           *(HERE/p for p in ['inventory.py','frozen.py','statistics4.py','handoff.py','custody.py','run_validation.py','verification.py'])]
     pins=dict(sorted((p.relative_to(ROOT).as_posix(),digest(p)) for p in paths))
     config=registration.verify()
     chronology=[]
