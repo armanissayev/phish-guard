@@ -1,0 +1,107 @@
+{
+  "overlap": [
+    {
+      "y": 0,
+      "outcome": "both",
+      "rows": 1576,
+      "domains": 1357
+    },
+    {
+      "y": 0,
+      "outcome": "candidate_only",
+      "rows": 3445,
+      "domains": 2980
+    },
+    {
+      "y": 0,
+      "outcome": "neither",
+      "rows": 43992,
+      "domains": 31505
+    },
+    {
+      "y": 0,
+      "outcome": "shipped_only",
+      "rows": 3445,
+      "domains": 3047
+    },
+    {
+      "y": 1,
+      "outcome": "both",
+      "rows": 15897,
+      "domains": 8769
+    },
+    {
+      "y": 1,
+      "outcome": "candidate_only",
+      "rows": 8045,
+      "domains": 5222
+    },
+    {
+      "y": 1,
+      "outcome": "neither",
+      "rows": 8776,
+      "domains": 3540
+    },
+    {
+      "y": 1,
+      "outcome": "shipped_only",
+      "rows": 10793,
+      "domains": 7992
+    }
+  ],
+  "votes": [
+    {
+      "model": "XGBoost",
+      "voted": 10165,
+      "won": 7992
+    },
+    {
+      "model": "SVM",
+      "voted": 6373,
+      "won": 1544
+    },
+    {
+      "model": "LR",
+      "voted": 6100,
+      "won": 1257
+    }
+  ],
+  "november_benign": {
+    "http/deep": {
+      "n": 265,
+      "ensemble": 256,
+      "october": 257,
+      "matched": 257
+    },
+    "http/home": {
+      "n": 178,
+      "ensemble": 178,
+      "october": 178,
+      "matched": 178
+    },
+    "https/deep": {
+      "n": 1072,
+      "ensemble": 101,
+      "october": 78,
+      "matched": 78
+    },
+    "https/home": {
+      "n": 590,
+      "ensemble": 158,
+      "october": 169,
+      "matched": 180
+    }
+  },
+  "november_ci_pp": [
+    [
+      -0.11869527480061952,
+      -0.3952569169960474,
+      -1.6214025491581905
+    ],
+    [
+      2.048451811508251,
+      3.08300395256917,
+      0.5179090850973715
+    ]
+  ]
+}
