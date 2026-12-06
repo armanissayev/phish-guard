@@ -16,28 +16,28 @@
     },
     "representation": "invariant",
     "policy": "source",
-    "fit_membership": "bd9640a4e3f15385950890c550e84392338e814e44030fd740ff0ed0ffa4a399",
-    "stop_membership": "1231b5c003512f182f77409f17594e1c2858808571f87b0ccaec39460d8e0da8",
-    "weights_sha256": "462cfe8c2e53e162992a17b76962fa337c52ef5b336ff0b47f37ccadfee80a6e",
+    "fit_membership": "19176c3a5eab8cd27fe344bf832b386e1147b20915f4eac2d98f98d8210ffcc0",
+    "stop_membership": "a052f4bb6370194f31f7bb8b99365f437906bfe22b004d4886f321ae43842660",
+    "weights_sha256": "e31f5ea0aa4e88f0bc8c784a8ebd4dedc92f011664f6ac4cdbfb20245bca5c1f",
     "feature_code": "484c4146627b7acd53188a56ddba9219c66437d120c1519a5e12b2ce3e4ba87d"
   },
   "fit_n": 100000,
-  "stop_n": 29981,
-  "sha256": "d68b55f2b4db1d6a91ba90a5937403415ede71d107389c6ab5fd6d11965971e5",
-  "bytes": 192535,
-  "fit_seconds": 0.6256444580067182,
-  "peak_rss_bytes": 735903744,
+  "stop_n": 30000,
+  "sha256": "652495a142553ae7135bf0b46bf18cef4ec4b5028cbe0dbe63bf1b706b641a8f",
+  "bytes": 195866,
+  "fit_seconds": 0.9451205420045881,
+  "peak_rss_bytes": 1048297472,
   "best_iteration": 99,
-  "effective_sample_size": 85396.08955043089,
+  "effective_sample_size": 83401.7388302032,
   "source_weight": {
     "1": 0.0,
-    "2": 14916.410508701621,
-    "3": 21443.4904577784,
-    "4": 63640.09903352003
+    "2": 15109.78924182704,
+    "3": 19730.376354304422,
+    "4": 65159.83440386853
   },
   "mined_weight": 0.0,
   "class_weight": {
-    "0": 16566.146269475197,
-    "1": 83433.85373052488
+    "0": 16881.630105358436,
+    "1": 83118.36989464157
   }
 }

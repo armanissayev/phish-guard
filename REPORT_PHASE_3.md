@@ -10,7 +10,7 @@ A cutoff can satisfy its training-domain validation budget and still flag too ma
 
 ## 3. Phase 2 evidence
 
-All 18 historical confusion matrices matched and seed-42 D reproduced the archived candidate. The native ensemble flipped on 80% of 580 November crawl pairs. Removing the explicit scheme flag in Phase 2 reduced that rate to 0.86%, while the remaining features still predicted scheme with AUC 0.942. These observations motivated measuring both exact invariance and external operating performance. [Phase 2 study](REPORT_PHASE_2.md) · [Replay verification](research/reproducibility/replay_verification.json)
+All 18 historical confusion matrices matched and seed-42 D reproduced the archived candidate. On the same 580 November crawl pairs, the matched Phase 2 D–E ablation reduced verdict flips from 37.76% to 0.86% when the explicit scheme feature was removed. The production ensemble flipped on 80.00% of pairs. The remaining features still predicted scheme with AUC 0.942. These observations motivated measuring both exact invariance and external operating performance. [Phase 2 study](REPORT_PHASE_2.md) · [Replay verification](research/reproducibility/replay_verification.json)
 
 ## 4. Research questions and hypotheses
 
@@ -30,14 +30,14 @@ Combining sources retained 1,297,219 keys, including 517,529 with multiple membe
 
 ## 8. Leave-one-dataset-out evaluation
 
-**RQ8 partially supported.** Removing source 4 and all of its domains raised the invariant weighted model's FPR from 7.18% in the matched-size same-source reference to 81.60% on transfer. Recall sometimes increased. Performance loss therefore depends on the source and error measure. Only four file collections and one leave-one-source-out seed were examined.
+**RQ8 partially supported.** The invariant weighted model's FPR was 7.10% in the matched-size reference and 81.60% when tested on held-out source 4. Recall sometimes increased. Performance loss therefore depends on the source and error measure. Only four file collections and one leave-one-source-out seed were examined.
 
 | Held file | Fit rows | P3-F held-source recall / FPR | Ordinary recall / FPR | Same-source ordinary recall / FPR |
 | --- | --- | --- | --- | --- |
-| 1 | 100000 | 55.46% / 10.39% | 70.56% / 5.13% | 59.41% / 2.77% |
+| 1 | 100000 | 49.26% / 8.64% | 70.56% / 5.13% | 59.41% / 2.77% |
 | 2 | 100000 | 60.48% / 12.44% | 70.56% / 5.13% | 65.98% / 7.30% |
 | 3 | 100000 | 61.20% / — | 70.56% / 5.13% | 46.55% / — |
-| 4 | 20358 | 78.66% / 81.60% | 70.15% / 5.22% | 75.10% / 7.18% |
+| 4 | 20358 | 78.67% / 81.60% | 70.15% / 5.22% | 75.10% / 7.10% |
 
 [All six configurations, overlap audits and reference fits](research/phase3/LODO_EVALUATION.md)
 
@@ -55,7 +55,7 @@ Combining sources retained 1,297,219 keys, including 517,529 with multiple membe
 
 ## 12. Robust threshold selection
 
-**RQ12 partially supported.** The conservative T5 cutoff brought this model below 5% external FPR on both primary cohorts. Recall fell to 36.73% and 45.61%. T3 and T4 did not contain the external overshoot. T5 uses an approximate simultaneous cluster bound; sparse environments and unobserved source shifts limit its interpretation.
+**RQ12 partially supported.** T2, T3 and T4 reduced the overshoot on both primary cohorts but exceeded the 5% budget. T5 is exploratory. The preregistration specified cluster-resampling bands. The implementation used analytic cluster-sandwich and effective-sample-size Wilson bounds with a Bonferroni correction. The table reports the cutoffs actually frozen. The conservative cutoff brought this model below 5% external FPR on both primary cohorts. Recall fell to 36.73% and 45.61%. T3 and T4 did not contain the external overshoot. T5 uses an approximate simultaneous cluster bound; sparse environments and unobserved source shifts limit its interpretation.
 
 | Strategy | Phresh recall / FPR | November recall / FPR | Phresh overshoot | Nov overshoot |
 | --- | --- | --- | --- | --- |
@@ -73,13 +73,13 @@ Combining sources retained 1,297,219 keys, including 517,529 with multiple membe
 
 | Model | Features / intervention | Calibration / rule | Phresh recall / FPR | Nov recall / FPR | Phresh HTTP / HTTPS FPR | Nov HTTP / HTTPS FPR | Worst internal source R / FPR | Worst held source R / FPR | Pair flips | AP Phresh / Nov | µs/row / KiB |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P3-A | original / uniform | isotonic / T1 | 73.86% / 23.58% | 86.88% / 42.99% | 85.56% / 23.13% | 84.20% / 32.01% | 44.98% / 5.22% | 29.59% / 100.00% | 53.97% | 0.809 / 0.764 | 1.0 / 190 |
-| P3-B | extended / uniform | isotonic / T1 | 75.14% / 22.42% | 90.59% / 45.84% | 73.23% / 22.05% | 80.36% / 36.64% | 55.53% / 4.09% | 47.95% / 98.81% | 51.90% | 0.808 / 0.763 | 1.1 / 188 |
-| P3-C | extended / domain | isotonic / T1 | 67.07% / 20.67% | 87.75% / 40.29% | 66.14% / 20.34% | 72.91% / 31.59% | 58.08% / 3.88% | 49.24% / 99.30% | 49.83% | 0.811 / 0.776 | 2.1 / 184 |
-| P3-D | no_flag / domain | platt / T1 | 75.30% / 26.62% | 90.59% / 39.95% | 35.96% / 26.55% | 38.60% / 40.31% | 61.10% / 6.06% | 63.91% / 99.97% | 0.00% | 0.788 / 0.794 | 1.3 / 190 |
-| P3-E | invariant / uniform | platt / T1 | 64.93% / 10.15% | 68.38% / 17.48% | 11.81% / 10.13% | 22.80% / 16.06% | 47.28% / 6.04% | 53.46% / 83.40% | 0.00% | 0.844 / 0.812 | 1.1 / 193 |
-| P3-F | invariant / domain | platt / T1 | 65.55% / 10.66% | 69.57% / 16.06% | 11.29% / 10.66% | 21.22% / 14.68% | 46.55% / 7.30% | 55.46% / 81.60% | 0.00% | 0.842 / 0.805 | 0.9 / 208 |
-| P3-source | invariant / source | platt / T1 | 63.67% / 9.74% | 67.11% / 18.00% | 11.02% / 9.73% | 22.35% / 16.85% | 53.61% / 4.82% | 49.65% / 83.16% | 0.00% | 0.839 / 0.807 | 0.9 / 198 |
+| P3-A | original / uniform | isotonic / T1 | 73.86% / 23.58% | 86.88% / 42.99% | 85.56% / 23.13% | 84.20% / 32.01% | 44.98% / 5.22% | 29.51% / 100.00% | 53.97% | 0.809 / 0.764 | 1.0 / 190 |
+| P3-B | extended / uniform | isotonic / T1 | 75.14% / 22.42% | 90.59% / 45.84% | 73.23% / 22.05% | 80.36% / 36.64% | 55.53% / 4.09% | 43.52% / 98.82% | 51.90% | 0.808 / 0.763 | 1.1 / 188 |
+| P3-C | extended / domain | isotonic / T1 | 67.07% / 20.67% | 87.75% / 40.29% | 66.14% / 20.34% | 72.91% / 31.59% | 58.08% / 3.88% | 44.72% / 99.30% | 49.83% | 0.811 / 0.776 | 2.1 / 184 |
+| P3-D | no_flag / domain | platt / T1 | 75.30% / 26.62% | 90.59% / 39.95% | 35.96% / 26.55% | 38.60% / 40.31% | 61.10% / 6.06% | 62.23% / 99.97% | 0.00% | 0.788 / 0.794 | 1.3 / 190 |
+| P3-E | invariant / uniform | platt / T1 | 64.93% / 10.15% | 68.38% / 17.48% | 11.81% / 10.13% | 22.80% / 16.06% | 47.28% / 6.04% | 48.87% / 83.40% | 0.00% | 0.844 / 0.812 | 1.1 / 193 |
+| P3-F | invariant / domain | platt / T1 | 65.55% / 10.66% | 69.57% / 16.06% | 11.29% / 10.66% | 21.22% / 14.68% | 46.55% / 7.30% | 49.26% / 81.60% | 0.00% | 0.842 / 0.805 | 0.9 / 208 |
+| P3-source | invariant / source | platt / T1 | 63.67% / 9.74% | 67.11% / 18.00% | 11.02% / 9.73% | 22.35% / 16.85% | 53.61% / 4.82% | 48.30% / 83.16% | 0.00% | 0.839 / 0.807 | 0.9 / 198 |
 | P3-joint | invariant / joint | platt / T1 | 66.16% / 11.57% | 68.54% / 16.77% | 10.76% / 11.57% | 22.12% / 15.34% | 50.10% / 7.46% | — / — | 0.00% | 0.839 / 0.805 | 0.9 / 208 |
 | P3-balance | invariant / balance | platt / T1 | 66.26% / 10.42% | 69.88% / 15.58% | 10.50% / 10.42% | 21.44% / 14.02% | 45.92% / 6.96% | — / — | 0.00% | 0.839 / 0.813 | 0.9 / 204 |
 | P3-subsample | invariant / subsample | platt / T1 | 65.75% / 10.10% | 69.64% / 15.87% | 11.55% / 10.09% | 20.32% / 14.68% | 45.82% / 6.99% | — / — | 0.00% | 0.840 / 0.814 | 1.0 / 186 |
@@ -128,7 +128,7 @@ The intervals resample whole canonical domains with paired predictions 10,000 ti
 
 ## 15. Computational efficiency
 
-On this Apple Silicon host, 89 controlled, intervention and source-transfer fit receipts account for 37.5 cumulative fit-seconds, excluding extraction, diagnostics and the five full historical migration fits. Maximum recorded fit-process RSS was 1.12 GiB. For the selected model, extraction, calibrated batch prediction and end-to-end time were 27.11, 0.93 and 29.57 µs/row at batch size 512, with five warm measured calls. The ensemble end-to-end time was 35.00 µs/row. OS scheduling and separate timings can change their sum. The frozen binary has 202,734 bytes. [Latency and sizes](research/phase3/results/latency.csv) · [Stage wall times](research/phase3/results/stages.jsonl) · [Per-fit evidence](research/phase3/artifacts/)
+On this Apple Silicon host, 89 controlled, intervention and source-transfer fit receipts account for 39.8 cumulative fit-seconds, excluding extraction, diagnostics and the five full historical migration fits. Maximum recorded fit-process RSS was 1.12 GiB. For the selected model, extraction, calibrated batch prediction and end-to-end time were 27.11, 0.93 and 29.57 µs/row at batch size 512, with five warm measured calls. The ensemble end-to-end time was 35.00 µs/row. OS scheduling and separate timings can change their sum. The frozen binary has 202,734 bytes. [Latency and sizes](research/phase3/results/latency.csv) · [Stage wall times](research/phase3/results/stages.jsonl) · [Model fit evidence](research/phase3/artifacts/) · [Corrected transfer fits](research/phase3/lodo/corrected_fits/artifacts/)
 
 ## 16. Threats to validity
 
@@ -136,11 +136,11 @@ The four source files overlap heavily and lack complete upstream sampling histor
 
 ## 17. Limitations
 
-The bounded training and diagnostic samples, one seed per LODO fold, a fixed feature family, internal reuse for candidate selection, and sparse source-specific diagnostic classes limit interpretation. Class-conditional source prediction and calibration differences are exploratory; their reported values are point estimates. Interval widths in Section 14 refer to evaluation composition, not label error, source construction or threshold-search uncertainty. The original collections cannot establish time-isolated model training. The existing backend prediction check passed alongside 23 historical and 10 Phase 3 tests. [QA evidence](research/phase3/results/qa.json)
+The bounded training and diagnostic samples, one seed per LODO fold, a fixed feature family, internal reuse for candidate selection, and sparse source-specific diagnostic classes limit interpretation. Class-conditional source prediction and calibration differences are exploratory; their reported values are point estimates. Interval widths in Section 14 refer to evaluation composition, not label error, source construction or threshold-search uncertainty. The original collections cannot establish time-isolated model training. The existing backend prediction check passed alongside 23 historical and 16 Phase 3 tests. [QA evidence](research/phase3/results/qa.json)
 
 ## 18. Selected candidate and justification
 
-The frozen identifier is **source-42**, using source-frequency weights, invariant features, Platt scaling and T1. Its cutoff was 0.61262531, with 4.12% pooled selection FPR, 69.91% selection recall and 53.61% worst supported source recall. Selection used only the ranked internal constraints. External scores did not change the candidate or cutoff. It is a research comparator for a future study. [Complete selection history](research/phase3/thresholds/selection_history.csv) · [Frozen artifact and parameters](research/phase4/candidate.json)
+The frozen identifier is **source-42**, using source-frequency weights, invariant features, Platt scaling and T1. Its cutoff was 0.61262531, with 4.12% pooled selection FPR, 69.91% selection recall and 53.61% worst supported source recall. The frozen selection history used the minimum supported source recall. The corrected internal ranking also includes supported HTTP and HTTPS recall. P3-B/T5 changed from 8.58% to 7.11%. Among 65 options at the primary budget, 0 rank positions changed. The corrected winner is source-42/T1 with worst-environment recall 53.61%. This candidate is registered for independent evaluation. [Corrected selection audit](research/phase3/thresholds/selection_audit.csv) · [Original selection history](research/phase3/thresholds/selection_history.csv) · [Frozen artifact and parameters](research/phase4/candidate.json)
 
 ## 19. Independent Phase 4 protocol
 

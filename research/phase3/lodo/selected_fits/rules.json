@@ -1,30 +1,30 @@
 {
   "1": {
-    "sha256": "d68b55f2b4db1d6a91ba90a5937403415ede71d107389c6ab5fd6d11965971e5",
+    "sha256": "652495a142553ae7135bf0b46bf18cef4ec4b5028cbe0dbe63bf1b706b641a8f",
     "calibration": "platt",
     "parameters": {
-      "slope": 1.2190427850866985,
-      "intercept": -0.16272624040158584
+      "slope": 1.1455400625428174,
+      "intercept": -0.015223338548369799
     },
     "cutoffs": [
       {
         "policy": "T1",
         "budget": 0.01,
-        "t": 0.9911444441370943,
+        "t": 0.9880604065930609,
         "useful": true,
         "eligible": "all,source2,source4,http,https"
       },
       {
         "policy": "T1",
         "budget": 0.05,
-        "t": 0.9280697182581921,
+        "t": 0.9357374933129833,
         "useful": true,
         "eligible": "all,source2,source4,http,https"
       },
       {
         "policy": "T1",
         "budget": 0.1,
-        "t": 0.8735120534848818,
+        "t": 0.892666549886012,
         "useful": true,
         "eligible": "all,source2,source4,http,https"
       }
