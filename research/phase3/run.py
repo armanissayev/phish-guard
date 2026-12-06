@@ -27,7 +27,11 @@ def main():
         start=time.time();print('Starting',stage,flush=True)
         if stage not in ('prepare','report'): cached_inputs(out)
         if stage=='prepare':
-            prepare(out,args.smoke)
+            if args.smoke:
+                from smoke_data import prepare_smoke
+                prepare_smoke(out)
+            else:
+                prepare(out)
             cached_inputs(out,record=True)
         elif stage=='migration':
             from migration import migrate

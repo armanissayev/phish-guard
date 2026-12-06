@@ -15,6 +15,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from data import HERE, digest, feature_arrays, identity
 from operating import robustness
 from source_context import local_case, scan_source, source_fold
+from smoke_data import prepare_smoke
 
 spec = importlib.util.spec_from_file_location('phase4_reviewed', HERE.parent/'phase4/evaluate.py')
 evaluator = importlib.util.module_from_spec(spec)
@@ -22,6 +23,58 @@ spec.loader.exec_module(evaluator)
 
 
 class SourceIsolationTests(unittest.TestCase):
+    def test_old_smoke_cache_requires_global_screening(self):
+        from external import check_freeze
+        from integrity import cached_inputs
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)/'smoke'
+            (out/'work').mkdir(parents=True)
+            (out/'results').mkdir()
+            hashes = {}
+            for name in ('pool.pkl','domain_sources.pkl','lex.npy','inv.npy'):
+                path = out/'work'/name
+                path.write_bytes(b'old cache')
+                hashes[name] = digest(path)
+            (out/'results/cache_hashes.json').write_text(json.dumps(hashes))
+            (out/'results/population.json').write_text(json.dumps({'smoke':True, 'global_conflicts':0}))
+            with self.assertRaisesRegex(ValueError, 'global conflict screening'):
+                cached_inputs(out)
+            (out/'configs').mkdir()
+            (out/'configs/freeze.json').write_text(json.dumps({'population':{'rows':2}}))
+            (out/'results/population.json').write_text(json.dumps({'rows':1}))
+            with self.assertRaisesRegex(ValueError, 'different population'):
+                check_freeze(out, [42])
+
+    def test_smoke_quarantines_unsampled_within_and_cross_source_conflicts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for folder in ('results', 'work'):
+                (root/folder).mkdir()
+            inputs = [
+                [('https://cross.test/a','legitimate')],
+                [('https://keep.test','phishing'), ('https://CROSS.test:443/a#alias','phishing')],
+                [('http://within.test','phishing'), ('http://within.test/#alias','legitimate')],
+                [('https://KEEP.test:443/#again','phishing')],
+            ]
+            inputs[2].extend([('https://between.test','legitimate')] * 35)
+            inputs[2].append(('https://position37.test','legitimate'))
+            paths = {}
+            for source, records in enumerate(inputs, 1):
+                path = root/f'dataset{source}.csv'
+                with path.open('w', newline='') as stream:
+                    writer = csv.writer(stream)
+                    writer.writerow(['url','type'])
+                    writer.writerows(records)
+                paths[source] = path
+            with patch('smoke_data.pinned_source', side_effect=paths.__getitem__):
+                prepare_smoke(root)
+            pool = pd.read_pickle(root/'work/pool.pkl')
+            self.assertEqual(list(pool[['key','mask','y']].itertuples(index=False, name=None)),
+                             [('https://keep.test/', 10, 1), ('https://position37.test/', 4, 0)])
+            report = json.loads((root/'results/population.json').read_text())
+            self.assertEqual((report['global_conflicts'], report['sampled_conflicts_excluded']), (2, 2))
+            self.assertEqual(report['pool_sha256'], digest(root/'work/pool.pkl'))
+
     def test_full_file_domain_purge_in_both_modes(self):
         urls = [f'https://d{i}.test/' for i in range(250)]
         pool = pd.DataFrame([dict(url=u,key=identity(u)[0],domain=identity(u)[1],
@@ -80,18 +133,19 @@ class CustodyTests(unittest.TestCase):
     def test_timestamp_after_parsing_and_both_window_bounds(self):
         frame=pd.DataFrame(dict(url=['https://example.org','https://example.net'],y=[0,1],
             source='fixture',source_record=['1','2'],label_quality='adjudicated',sampling_weight=1,
-            observed_at=['2027-01-01','2027-02-01']))
+            observed_at=['2027-01-01T00:00:00Z','2027-02-01T23:59:59Z']))
         start,end=date(2027,1,1),date(2027,2,1)
         self.assertEqual(len(evaluator.verify_packet(frame,start,set(),end)),2)
-        for invalid in ('NaT','2026-12-31','2027-02-02'):
+        for invalid in ('NaT','2027-01-02','2027-01-02T12:00:00',
+                        '2027-01-01T00:00:00+01:00','2027-02-01T23:59:59-01:00'):
             with self.subTest(invalid=invalid),self.assertRaises(ValueError):
-                evaluator.verify_packet(frame.assign(observed_at=['2027-01-01',invalid]),start,set(),end)
+                evaluator.verify_packet(frame.assign(observed_at=[frame.observed_at[0],invalid]),start,set(),end)
 
     def test_sources_require_approved_lineage_and_pinned_frame_records(self):
         registry=json.loads((evaluator.HERE/'source_registry.json').read_text())
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/'frame-a.csv'
-            path.write_text('source,source_record\nprovider-a,001\n')
+            path.write_text('source,source_record,url,observed_at\nprovider-a,001,https://example.org/a,2027-01-01T00:00:00Z\n')
             fingerprint=digest(path)
             manifest={'registered_frames':{'frame-a':fingerprint}}
             with self.assertRaises(ValueError):
@@ -107,11 +161,42 @@ class CustodyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 evaluator.registered_frames({'registered_frames':{'frame-a':'0'*64}},reg)
             frames=evaluator.registered_frames(manifest,reg)
-            rows=pd.DataFrame([dict(sampling_frame_id='frame-a',source='provider-a',source_record='001')])
+            rows=pd.DataFrame([dict(sampling_frame_id='frame-a',source='provider-a',source_record='001',
+                                    url='https://example.org/a',observed_at='2026-12-31T19:00:00-05:00')])
             evaluator.verify_frame_membership(rows,frames,path.parent)
-            for field,value in [('source','other'),('source_record','999'),('sampling_frame_id','OTHER')]:
+            for field,value in [('source','other'),('source_record','999'),('sampling_frame_id','OTHER'),
+                                ('url','https://example.org:443/a'),('url','https://example.net/b'),
+                                ('observed_at','2027-01-01T00:00:00.000000001Z')]:
                 with self.subTest(field=field),self.assertRaises(ValueError):
                     evaluator.verify_frame_membership(rows.assign(**{field:value}),frames,path.parent)
             path.write_text('source,source_record\nprovider-a,999\n')
             with self.assertRaises(ValueError):
                 evaluator.verify_frame_membership(rows,frames,path.parent)
+
+    def test_source_record_cannot_be_reused_or_rebound_across_frames(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            row = dict(source='provider', source_record='001', url='https://example.org/',
+                       observed_at='2027-01-01T10:00:00Z')
+            def write_frame(name, records):
+                path = root/(name+'.csv')
+                pd.DataFrame(records).to_csv(path, index=False)
+                return dict(source_id=records[0]['source'], sampling_frame_sha256=digest(path))
+            frames = {name: write_frame(name, [row]) for name in ('first','second')}
+            packet = pd.DataFrame([dict(row, sampling_frame_id='first')])
+            evaluator.verify_frame_membership(packet, frames, root)
+            for frame_id in frames:
+                reused = pd.concat([packet, packet.assign(sampling_frame_id=frame_id, url='https://example.net/')])
+                with self.subTest(reuse=frame_id), self.assertRaisesRegex(ValueError, 'more than once'):
+                    evaluator.verify_frame_membership(reused, frames, root)
+            for change in (dict(url='https://example.net/'), dict(observed_at='2027-01-01T10:00:01Z')):
+                frames['second'] = write_frame('second', [dict(row, **change)])
+                with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'across frames'):
+                    evaluator.verify_frame_membership(packet, frames, root)
+            frames['second'] = write_frame('second', [row, row])
+            with self.assertRaisesRegex(ValueError, 'Invalid source records'):
+                evaluator.verify_frame_membership(packet, frames, root)
+            other = dict(row, source='other-provider', url='https://example.net/')
+            frames['second'] = write_frame('second', [other])
+            evaluator.verify_frame_membership(pd.concat([packet,pd.DataFrame([dict(other,sampling_frame_id='second')])]),
+                                              frames,root)

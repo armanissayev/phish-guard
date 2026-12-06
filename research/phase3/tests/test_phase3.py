@@ -96,10 +96,10 @@ class ExperimentTests(unittest.TestCase):
         with self.assertRaises(ValueError):dev_frame('independent_phase4',set(),False)
         spec=spec_from_file_location('future_eval',Path(__file__).resolve().parents[2]/'phase4/evaluate.py')
         mod=module_from_spec(spec);spec.loader.exec_module(mod)
-        df=pd.DataFrame([dict(url='https://example.org/a',y=0,observed_at='2025-01-02',source='fixture',
+        df=pd.DataFrame([dict(url='https://example.org/a',y=0,observed_at='2025-01-02T12:00:00Z',source='fixture',
             label_quality='adjudicated',source_record='fixture-1',sampling_weight=1)])
         with self.assertRaises(ValueError):mod.verify_packet(df,date(2027,1,1),set())
-        df['observed_at']='2027-01-02'
+        df['observed_at']='2027-01-02T12:00:00Z'
         with self.assertRaises(ValueError):mod.verify_packet(df,date(2027,1,1),{'example.org'})
         self.assertEqual(mod.verify_packet(df,date(2027,1,1),set()).domain.item(),'example.org')
 

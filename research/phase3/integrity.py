@@ -12,6 +12,9 @@ def cached_inputs(out,record=False):
     if record:write_json(path,measured)
     elif measured!=read_json(path):raise ValueError('Prepared input cache differs from manifest')
     source=read_json(out/'results/population.json')
+    if out.name=='smoke' and (source.get('pool_sha256') != measured['pool.pkl']
+                              or 'global_conflict_keys_sha256' not in source):
+        raise ValueError('Smoke pool predates global conflict screening. Rebuild with all --smoke --seeds 42.')
     for file,sha in source['source_hashes'].items():
         if digest(HERE.parents[1]/'backend/data'/file)!=sha:raise ValueError('Source bytes changed')
 

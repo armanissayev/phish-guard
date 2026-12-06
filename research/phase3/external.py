@@ -17,6 +17,8 @@ from reproducibility.snapshot import capture_records
 
 def check_freeze(out,seeds):
     f=read_json(out/'configs/freeze.json')
+    if out.name=='smoke' and f['population']!=read_json(out/'results/population.json'):
+        raise ValueError('Smoke freeze belongs to a different population. Rebuild with all --smoke --seeds 42.')
     if f['seeds']!=seeds or f['selection_features_sha256']!=digest(HERE/'data.py') or f['protocol_sha256']!=digest(HERE/'EXPERIMENTAL_PROTOCOL.md'):
         raise ValueError('Freeze does not match the evaluation')
     for path,sha in f['files'].items():

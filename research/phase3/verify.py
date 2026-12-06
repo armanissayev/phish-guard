@@ -62,6 +62,17 @@ def verify(out):
     assert 'Test completed successfully!' in backend.stdout
     f=read_json(out/'configs/freeze.json');check_freeze(out,f['seeds'])
     pooldf,ar=pool(out)
+    smoke_checks = {}
+    if out.name == 'smoke':
+        from data import SOURCES
+        from source_context import pinned_source
+        from smoke_data import global_conflicts
+        conflicts = global_conflicts(pinned_source(source) for source in SOURCES)
+        overlap = int(pooldf.key.isin(conflicts).sum())
+        if (overlap or checksum(sorted(conflicts)) != f['population']['global_conflict_keys_sha256']
+                or len(conflicts) != f['population']['global_conflicts']):
+            raise ValueError('Smoke pool failed the global label conflict audit')
+        smoke_checks = dict(global_conflicts_checked=len(conflicts), retained_global_conflicts=overlap)
     recomputed=0
     for seed in f['seeds']:
         part=dict(np.load(out/'results'/f'partition-{seed}.npz'));check_split(pooldf,part)
@@ -110,4 +121,4 @@ def verify(out):
     write_json(out/'results/qa.json',dict(phase3_tests=current,historical_tests=historical,backend_prediction='passed',
         verified_model_files=checked_models,recomputed_validation_thresholds=recomputed,full_partitions_checked=len(f['seeds'])*5,lodo_folds=4,
         raw_source_domains=len(ex),recomputed_held_source_matrices=transfer_checks,
-        independently_recomputed_primary_cohort_matrices=checks,immutable_freeze_valid=True))
+        independently_recomputed_primary_cohort_matrices=checks,immutable_freeze_valid=True,**smoke_checks))

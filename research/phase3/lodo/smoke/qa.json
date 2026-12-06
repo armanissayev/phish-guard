@@ -1,13 +1,15 @@
 {
-  "phase3_tests": 16,
+  "phase3_tests": 19,
   "historical_tests": 23,
   "backend_prediction": "passed",
-  "verified_model_files": 108,
+  "verified_model_files": 60,
   "recomputed_validation_thresholds": 180,
   "full_partitions_checked": 5,
   "lodo_folds": 4,
   "raw_source_domains": 344192,
   "recomputed_held_source_matrices": 72,
   "independently_recomputed_primary_cohort_matrices": 30,
-  "immutable_freeze_valid": true
+  "immutable_freeze_valid": true,
+  "global_conflicts_checked": 15,
+  "retained_global_conflicts": 0
 }

@@ -111,20 +111,42 @@ def registered_frames(spec, registry):
     return frames
 
 
+def observation_times(values):
+    # Preserve the entire instant, including subsecond precision and the offset.
+    pattern = r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})'
+    if not values.astype('string').str.fullmatch(pattern).fillna(False).all():
+        raise ValueError('Expected a time and UTC offset in each observation timestamp')
+    return pd.to_datetime(values, format='ISO8601', utc=True, errors='raise')
+
+
 def verify_frame_membership(frame, frames, directory):
     if 'sampling_frame_id' not in frame or not frame.sampling_frame_id.isin(frames).all():
         raise ValueError('Packet must identify a registered sampling frame for every row')
+    record_id = ['source', 'source_record']
+    if frame.duplicated(record_id).any():
+        raise ValueError('Source record used more than once in packet')
+    columns = [*record_id, 'url', 'observed_at']
+    inventories = []
     for frame_id, entry in frames.items():
         path = directory / (frame_id + '.csv')
         if digest(path) != entry['sampling_frame_sha256']:
             raise ValueError('Sampling-frame bytes differ from the approved registry')
-        inventory = pd.read_csv(path, dtype=str, usecols=['source','source_record'])
-        if (not inventory.source.eq(entry['source_id']).all() or inventory.source_record.isna().any()
-                or inventory.source_record.duplicated().any()):
+        inventory = pd.read_csv(path, dtype=str, usecols=columns, keep_default_na=False)
+        ids = inventory.source_record
+        if (not inventory.source.eq(entry['source_id']).all() or ids.eq('').any()
+                or not ids.str.strip().eq(ids).all() or ids.duplicated().any()
+                or inventory.url.str.strip().eq('').any()):
             raise ValueError('Invalid source records in approved sampling frame')
-        rows = frame[frame.sampling_frame_id == frame_id]
-        if not rows.source.eq(entry['source_id']).all() or not rows.source_record.isin(inventory.source_record).all():
-            raise ValueError('Packet record absent from its registered source and frame')
+        inventories.append(inventory.assign(sampling_frame_id=frame_id,
+                                            observed_at=observation_times(inventory.observed_at)))
+    approved = pd.concat(inventories, ignore_index=True)
+    if approved[columns].drop_duplicates().duplicated(record_id).any():
+        raise ValueError('Conflicting approved observations for one source record across frames')
+    # Compare the original URL spelling: canonical aliases can yield different features.
+    fields = ['sampling_frame_id', *columns]
+    packet = frame.assign(observed_at=observation_times(frame.observed_at))
+    if not pd.MultiIndex.from_frame(packet[fields]).isin(pd.MultiIndex.from_frame(approved[fields])).all():
+        raise ValueError('Packet URL, observation time or source record differs from its approved frame')
 
 
 def verify_packet(frame,cutoff,blocked,end=None):
@@ -132,8 +154,7 @@ def verify_packet(frame,cutoff,blocked,end=None):
     if not required<=set(frame):raise ValueError('Incomplete evaluator packet')
     if not set(frame.y)<= {0,1} or frame.y.isna().any():raise ValueError('Unsupported label')
     if frame[list(required)].isna().any().any() or not (frame.sampling_weight==1).all():raise ValueError('Missing provenance or unequal inclusion weights')
-    dates=pd.to_datetime(frame.observed_at,utc=True,errors='raise')
-    if dates.isna().any():raise ValueError('Missing observation timestamp after parsing')
+    dates=observation_times(frame.observed_at)
     if (dates.dt.date<cutoff).any():raise ValueError('Temporal overlap')
     if end is not None and (end < cutoff or (dates.dt.date>end).any()):
         raise ValueError('Observation after registered window')
@@ -162,7 +183,8 @@ def main():
     blocked=excluded()
     if checksum(sorted(blocked))!=read_json(HERE/'exclusions.json')['ordered_domain_sha256']:
         raise ValueError('Exclusion inventory differs from registered version')
-    packet = pd.read_csv(args.packet,dtype={'source_record':str,'source':str,'sampling_frame_id':str})
+    packet = pd.read_csv(args.packet,keep_default_na=False,
+                         dtype={'url':str,'observed_at':str,'source_record':str,'source':str,'sampling_frame_id':str})
     d=verify_packet(packet,start,blocked,date.fromisoformat(spec['registered_end']))
     verify_frame_membership(d, frames, args.manifest.parent/'frames')
     benign=d[d.y==0]

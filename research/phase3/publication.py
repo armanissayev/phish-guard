@@ -27,6 +27,7 @@ def publish(out,smoke):
         save(out/'SMOKE.md','Phase 3 smoke verification',f'The reduced run produced {len(m):,} external metric rows using its own freeze. Full-data findings are reported separately.')
         return
     population=lock['population']; dev=get('results/development'); latency=get('results/latency').set_index('model')
+    smoke_population=read_json(out/'lodo/smoke/population.json')
     internal=get('results/selection_environments');se=get('thresholds/selection_history');lodo=get('lodo/metrics')
     flips=get('protocol_invariant/pairs');ci=get('results/paired_intervals');diag=get('source_bias/classifier')
     mining=read_json(out/'data_interventions/mining.json');spl=read_json(out/'results/migration_split.json')
@@ -111,6 +112,8 @@ Source classification remains possible within phishing and benign labels. This e
 [Raw source counts](source_bias/raw_source_counts.csv) · [Confusion counts and per-source precision/recall](source_bias/confusion.csv) · [Coefficient magnitudes and tree gain](source_bias/importance.csv) · [Feature profiles](source_bias/profiles.csv) · [Per-source correlations](source_bias/correlations.csv) · [Character frequencies](source_bias/character_frequencies.csv) · [Source divergences](source_bias/divergence.csv) · [Development drift](source_bias/development_divergence.csv)""")
     audits = get('lodo/overlap').set_index('source')
     save(out/'LODO_EVALUATION.md','Transfer to a held-out collection',f"""All four corrected folds excluded the recoverable domains of every row in the raw held file from fitting, early stopping, calibration, threshold selection and model selection. The smoke fits use the same full-file exclusions. Both held-source and same-source reference scores use the first spelling recorded in that source for each canonical key. For source 4 this changed {audits.at[4,'held_spelling_changes']} held-out spellings and {audits.at[4,'reference_spelling_changes']} reference spellings. Shared records remain eligible for testing and lose all training routes. Fit sizes match the ordinary reference. The same-source ordinary column restricts that reference's independent selection partition to the named source. The held-source test and reference have different domain samples. The differences describe source transfer rather than an isolated causal effect of source identity.
+
+The smoke preparation pass found {smoke_population['global_conflicts']} conflicting canonical URLs across all four raw files. Of these, {smoke_population['sampled_conflicts_excluded']} occurred at a smoke sampling position. After quarantine, {smoke_population['rows']:,} URLs entered the smoke pool. [Smoke population and input fingerprints](lodo/smoke/population.json)
 
 {ltable}
 

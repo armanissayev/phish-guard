@@ -26,3 +26,5 @@
 {"stage": "selection-audit", "seeds": [42, 123, 2026], "smoke": false, "seconds": 7.916520833969116}
 {"stage": "qa", "seeds": [42, 123, 2026], "smoke": false, "seconds": 76.8793568611145}
 {"stage": "report", "seeds": [42, 123, 2026], "smoke": false, "seconds": 1.5986549854278564}
+{"stage": "qa", "seeds": [42, 123, 2026], "smoke": false, "seconds": 76.60735297203064}
+{"stage": "report", "seeds": [42, 123, 2026], "smoke": false, "seconds": 1.6968841552734375}

@@ -2,6 +2,8 @@
 
 All four corrected folds excluded the recoverable domains of every row in the raw held file from fitting, early stopping, calibration, threshold selection and model selection. The smoke fits use the same full-file exclusions. Both held-source and same-source reference scores use the first spelling recorded in that source for each canonical key. For source 4 this changed 25 held-out spellings and 8 reference spellings. Shared records remain eligible for testing and lose all training routes. Fit sizes match the ordinary reference. The same-source ordinary column restricts that reference's independent selection partition to the named source. The held-source test and reference have different domain samples. The differences describe source transfer rather than an isolated causal effect of source identity.
 
+The smoke preparation pass found 15 conflicting canonical URLs across all four raw files. Of these, 1 occurred at a smoke sampling position. After quarantine, 50,554 URLs entered the smoke pool. [Smoke population and input fingerprints](lodo/smoke/population.json)
+
 | Held file | Fit rows | P3-F held-source recall / FPR | Ordinary recall / FPR | Same-source ordinary recall / FPR |
 | --- | --- | --- | --- | --- |
 | 1 | 100000 | 49.26% / 8.64% | 70.56% / 5.13% | 59.41% / 2.77% |

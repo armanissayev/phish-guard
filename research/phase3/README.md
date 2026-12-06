@@ -21,13 +21,13 @@ The canonical primary benchmark and candidate freeze are archived at `387e50d`. 
 For a checkout with the fitted artifacts and prepared caches, reproduce the review corrections from the repository root:
 
 ```bash
-research/.venv/bin/python -B research/phase3/run.py lodo qa report --smoke --seeds 42
+research/.venv/bin/python -B research/phase3/run.py all --smoke --seeds 42
 research/.venv/bin/python -B research/phase3/run.py lodo transfer selection-audit qa report
 research/.venv/bin/python -B research/phase3/package.py --verify-registered
 research/.venv/bin/python -B research/phase4/evaluate.py verify
 ```
 
-The first command expects the smoke caches, trained models and development tables from the small run. In a fresh checkout, use `run.py all --smoke --seeds 42` to create them first. The committed smoke transfer evidence is a copy of `smoke/lodo/{metrics,overlap,splits}.csv` and `smoke/results/qa.json` in `lodo/smoke/`.
+Smoke preparation scans all four pinned source files for canonical URLs with conflicting labels. It excludes those URLs before admitting every 37th original row position to the reduced pool. Source masks in this pool describe the sampled files. Each fold also excludes all recoverable domains from its complete held-out file. The first command rebuilds the smoke partitions, fits and smoke-only thresholds. The committed [smoke evidence](lodo/smoke/) contains the population fingerprint and quarantine counts, metrics, overlap checks, split receipts and QA results.
 
 For a full rebuild from raw inputs, generate the historical fitted binaries in a separate checkout at `23ba197` using its documented `prepare migration diagnostics lodo` and `train freeze --seeds 42 123 2026` stages. Preserve its Phase 2 prerequisites and pinned Debian inputs. In the current checkout, run `run.py prepare` using the same raw inputs, and copy only the resulting binary models from the historical checkout’s `research/phase3/artifacts/` to the corresponding directory here. The committed receipts retain the original timings and hashes. Run the corrected full command above. To recompute the external development scoring as well, run `run.py evaluate supplement` before the report. The full training and freeze stages reuse an existing registered freeze and verify its fingerprints. Smoke fits and their own registration stay under `smoke/`.
 
