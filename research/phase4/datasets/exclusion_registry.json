@@ -133,9 +133,9 @@
   "key_digest_set_sha256": "e18b32c4a509249a06041721e64f9ab421bea896944bd065a5432886ecefc4cf",
   "ordered_domain_sha256": "14eea7a93b06032daac1933756f3de8aa674fde027132066fa9c401360975a16",
   "isolation": {
-    "keys": 1797098,
-    "domains": 412548,
-    "key_digest_set_sha256": "0e58910d8293dc9aec6b988a538e9666fcdfae85a7892d541651e900b39e7dec",
-    "ordered_domain_sha256": "4e09033436db99c34e8cd2f0c9007432688054451aac534766925cb3384960d1"
+    "keys": 1797096,
+    "domains": 412547,
+    "key_digest_set_sha256": "799a06f39cf077e2c26f2c6b2979c072965a92a2ed277c7bf7dc0ed7dbfce86f",
+    "ordered_domain_sha256": "8dbb5abcfb0dd361218109c60294b028b4b93dd1a276c473fbafb5fb1030da9f"
   }
 }

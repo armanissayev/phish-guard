@@ -182,6 +182,29 @@ class SyntheticCustody(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Digest mismatch'):
             run.evaluate_seal(self.out,seal,self.plan_sha,self.reg_sha,self.now,self.signers,'operator')
 
+    def test_scoring_clusters_mapped_ipv4_and_preserves_original_urls(self):
+        urls = ['https://192.0.2.1/a', 'https://[::ffff:c000:201]/b']
+        for i, url in enumerate(urls):
+            self.add_record(f'ip-{i}', url, 'verified_phishing')
+        self.store_inputs()
+        registry = read_json(self.root/'registry.json')
+        registry['approved_frames']['fixture']['sampling_frame_sha256'] = digest(self.root/'frames/fixture.csv')
+        self.pin_registry(registry)
+        with patch.dict(c.SPEC['quotas'], phishing=6):
+            seal = self.seal()
+            args = (self.out, seal, self.plan_sha, self.reg_sha, self.now, self.signers, 'operator')
+            frame, _ = read_handoff(*args)
+            pair = frame.loc[frame.url.isin(urls)]
+            self.assertCountEqual(pair.url, urls)
+            self.assertEqual(set(pair.domain), {'192.0.2.1'})
+            with patch.object(run, 'predict', wraps=run.predict) as predict:
+                primary = run.evaluate_seal(*args)['results']['0.05']
+            scored_urls = list(predict.call_args_list[0].args[0])
+            self.assertCountEqual(scored_urls, frame.url)
+        self.assertEqual(primary['groups']['all']['denominator'], 14)
+        self.assertEqual(primary['groups']['all']['domains'], 13)
+        self.assertEqual(primary['sensitivity']['one_per_domain']['rows'], 13)
+
     def test_window_and_review_separation(self):
         with self.assertRaisesRegex(ValueError,'not closed'):
             c.configuration(self.root,self.plan_sha,self.reg_sha,datetime(2026,12,6,tzinfo=timezone.utc))
@@ -344,6 +367,37 @@ class IsolationRegression(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'domain cap'):
             c.sample(selected,dict(http=0,https=0,phishing=3))
         self.assertEqual(available.url.tolist(),rows.url.tolist())
+
+    def test_ipv4_and_mapped_ipv6_exclude_each_other(self):
+        hosts = ['192.0.2.1', '[::ffff:192.0.2.1]', '[0:0:0:0:0:ffff:c000:0201]']
+        plan = dict(registered_start='2027-01-01', registered_end='2027-01-02')
+        for previous in hosts:
+            with self.subTest(historical=previous):
+                historical = f'https://{previous}:8443/a?q=1'
+                key, domain, _ = isolation_identity(historical)
+                exclusions = ({c.token(historical)}, {c.token(key)}, {domain})
+                urls = [f'https://{host}:8443/a?q=1' for host in hosts]
+                urls += [f'http://{host}/other' for host in hosts]
+                control = 'http://[2001:db8::c000:201]/other'
+                rows = pd.DataFrame([dict(url=url, source='lab', source_record=str(i),
+                    sampling_frame_id='fixture', observed_at='2027-01-01T12:00:00Z')
+                    for i, url in enumerate([*urls, control])])
+                kept, counts = c.eligible(rows, plan, exclusions)
+                self.assertEqual(kept.url.tolist(), [control])
+                self.assertEqual(counts['normalized_matches'], 3)
+                self.assertEqual(counts['domain_matches'], 6)
+
+    def test_mapped_ipv4_shares_the_cross_stratum_cap(self):
+        urls = ['http://192.0.2.1/a/b', 'https://[::ffff:192.0.2.1]/c/d', 'http://192.0.2.1/e']
+        rows = pd.DataFrame([dict(url=url, source='lab', source_record=str(i),
+            sampling_frame_id='fixture', observed_at='2027-01-01T12:00:00Z')
+            for i, url in enumerate(urls)])
+        rows['y'] = [0, 0, 1]
+        rows['final_label'] = ['adjudicated_benign', 'adjudicated_benign', 'verified_phishing']
+        plan = dict(registered_start='2027-01-01', registered_end='2027-01-02')
+        reviewed, _ = c.eligible(rows, plan, (set(), set(), set()))
+        with self.assertRaisesRegex(ValueError, 'domain cap'):
+            c.sample(reviewed, dict(http=1, https=1, phishing=1))
 
     def test_pairs_only_replace_the_explicit_outer_scheme(self):
         urls=['http:/left.test/?x=https://nested.test/path','https:/right.test/?x=https://nested.test/path',

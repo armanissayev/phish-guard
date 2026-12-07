@@ -27,7 +27,8 @@ def token(value):
 @lru_cache(maxsize=65536)
 def canonical_host(domain):
     if ':' in domain:
-        return str(ipaddress.IPv6Address(domain))
+        address = ipaddress.IPv6Address(domain)
+        return str(address.ipv4_mapped or address)
     # inet_aton parses numeric literals locally, including shortened, integer,
     # octal and hexadecimal IPv4 forms. Never pass it a DNS name.
     if domain[:1].isdigit() and re.fullmatch(r'(?:0[xX][0-9a-fA-F]+|[0-9]+)(?:\.(?:0[xX][0-9a-fA-F]+|[0-9]+)){0,3}', domain):
