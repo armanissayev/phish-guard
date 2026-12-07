@@ -1,0 +1,45 @@
+{
+  "audit_dates_local": [
+    "2026-12-06",
+    "2026-12-07"
+  ],
+  "timezone": "Asia/Almaty",
+  "independent_label_accesses": 0,
+  "independent_evaluations": [],
+  "custody": "development workspace only",
+  "engineering_runs": [
+    {
+      "action": "historical exclusion reconstruction",
+      "receipt": "../datasets/exclusion_registry.json"
+    },
+    {
+      "action": "frozen candidate and production replay",
+      "receipt": "replay_log.json",
+      "case_level_data": "development only"
+    },
+    {
+      "action": "Git object, model and dependency verification",
+      "receipt": "freeze_verification.json"
+    },
+    {
+      "action": "historical and synthetic regression suites",
+      "receipt": "tests.json",
+      "independent_scoring": false
+    },
+    {
+      "action": "post-review historical scoring and byte-for-byte comparison",
+      "receipt": "review_replay.json",
+      "independent_scoring": false
+    }
+  ],
+  "hardware": {
+    "source": "system_profiler SPHardwareDataType",
+    "model": "MacBook Air",
+    "identifier": "Mac15,12",
+    "chip": "Apple M3",
+    "memory": "16 GB"
+  },
+  "independent_evaluation_wall_seconds": null,
+  "independent_feature_time": null,
+  "independent_prediction_time": null
+}

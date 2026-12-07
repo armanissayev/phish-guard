@@ -1,0 +1,141 @@
+{
+  "sources": {
+    "dataset1.csv": {
+      "rows": 450176,
+      "invalid_keys": 485,
+      "unrecoverable_domains": 441,
+      "sha256": "accb2dfbfd3329a8b5cb1b85dcad90314a660c272be755cb45d0f6865014b466"
+    },
+    "dataset2.csv": {
+      "rows": 549346,
+      "invalid_keys": 967,
+      "unrecoverable_domains": 944,
+      "sha256": "f760cdb6ef3edfd17783a66baf3d0b8dc62862e14654bda5ca30e4906b378264"
+    },
+    "dataset3.csv": {
+      "rows": 54807,
+      "invalid_keys": 0,
+      "unrecoverable_domains": 0,
+      "sha256": "6198d233fb3c74256d721c66a57e8d124339790775f7a1bc1084ed7562a3011b"
+    },
+    "dataset4.csv": {
+      "rows": 822010,
+      "invalid_keys": 547,
+      "unrecoverable_domains": 514,
+      "sha256": "8cee26a785e547c6ed88cb677e4e1d92fafed47dad2c2dc2e9462b5f63044eb6"
+    },
+    "expanded/benign-10.csv": {
+      "rows": 2105,
+      "invalid_keys": 0,
+      "unrecoverable_domains": 0,
+      "sha256": "a49eae669c6c1623e5e841dbc6ef2387c0a9dccbf50d0f043bdcd328d7b07c2b"
+    },
+    "expanded/benign-11.csv": {
+      "rows": 2105,
+      "invalid_keys": 0,
+      "unrecoverable_domains": 0,
+      "sha256": "f854f87c3755dee89bb87353088d2d85a7f9dc698a277ad875c745b853d4223c"
+    },
+    "expanded/wide-events-10-0.csv": {
+      "rows": 59449,
+      "invalid_keys": 0,
+      "unrecoverable_domains": 0,
+      "sha256": "16273784f024dbb6c05995c29527cfb6e5781b41756ff18cd0c49d9d2fa085d5"
+    },
+    "expanded/wide-events-10-300.csv": {
+      "rows": 68693,
+      "invalid_keys": 0,
+      "unrecoverable_domains": 0,
+      "sha256": "4b9d05cb6bb628c445382d3c0f0f1817843b5a445fe8b242259a64e7e6d92f2c"
+    },
+    "expanded/wide-events-11-0.csv": {
+      "rows": 53951,
+      "invalid_keys": 0,
+      "unrecoverable_domains": 0,
+      "sha256": "2659a81862561da8f3ecd6d0177597d3c295e8394151f8f22e5c7dd230d93934"
+    },
+    "expanded/wide-events-11-300.csv": {
+      "rows": 87209,
+      "invalid_keys": 0,
+      "unrecoverable_domains": 0,
+      "sha256": "2183fb7f854326ceaa570b84d58d5e069b3448608320e89e289c25bf976ed1e4"
+    },
+    "phishtank.csv.gz": {
+      "rows": 42155,
+      "invalid_keys": 0,
+      "unrecoverable_domains": 0,
+      "sha256": "5299b07a9e361efe05604734e7d92703bbb8498151b6ab7307da054dd9aaf6f6"
+    },
+    "pilot/benign-10.csv": {
+      "rows": 91,
+      "invalid_keys": 0,
+      "unrecoverable_domains": 0,
+      "sha256": "699fa0ce6a0a6d03275bdb2568c14f97bae489654ec65b6716a848669ca92e21"
+    },
+    "pilot/benign-11.csv": {
+      "rows": 84,
+      "invalid_keys": 0,
+      "unrecoverable_domains": 0,
+      "sha256": "8a75ff9bb6785b76ee25e36a798cc1e50604a4b745bd09621c84fef1587f9ca7"
+    },
+    "test_url_metadata.csv.gz": {
+      "rows": 168060,
+      "invalid_keys": 0,
+      "unrecoverable_domains": 0,
+      "sha256": "ecc1efc3a8207f91b3953546011da5f35bc17907e7ae96ada6beb6635efa6dd7"
+    },
+    "development/phresh": {
+      "rows": 95969,
+      "invalid_keys": 0,
+      "unrecoverable_domains": 0,
+      "csv_content_sha256": "9805c884b904841ca1d18e373bcb57b6bb97bfe231ea050566ff8b573db28739"
+    },
+    "development/pilot10": {
+      "rows": 399,
+      "invalid_keys": 0,
+      "unrecoverable_domains": 0,
+      "csv_content_sha256": "54c0d2c6fad37d4b136fda4e117001c6edd109e069a730711fc1fb1c395029be"
+    },
+    "development/pilot11": {
+      "rows": 1325,
+      "invalid_keys": 0,
+      "unrecoverable_domains": 0,
+      "csv_content_sha256": "053797c4ac222888a1bcdf14fa78de40ab31941fe526920a94d3e300a3cb2971"
+    },
+    "development/expanded10": {
+      "rows": 2430,
+      "invalid_keys": 0,
+      "unrecoverable_domains": 0,
+      "csv_content_sha256": "9c89ae11d172506a70e459f4dcd0ee1a014e3bf07cdefb0ffcfc150af8cc9702"
+    },
+    "development/expanded11": {
+      "rows": 3370,
+      "invalid_keys": 0,
+      "unrecoverable_domains": 0,
+      "csv_content_sha256": "e90311cfb06d1c8865925e6040472eab05d0578b3d67506482ee1dc65ec4cfaf"
+    },
+    "observed_pairs": {
+      "rows": 2198,
+      "invalid_keys": 0,
+      "unrecoverable_domains": 0
+    },
+    "debian": {
+      "rows": 58896,
+      "invalid_keys": 22,
+      "unrecoverable_domains": 0,
+      "sha256": "5a9cad7ffca4de38fe2a57d51586c2a05c6e57fb688227f1b8e0bd15369c45de"
+    }
+  },
+  "raw_urls": 1802332,
+  "canonical_keys": 1797098,
+  "domains": 412548,
+  "raw_digest_set_sha256": "f86d2037cc3396f1ad2d9b7a1d68bc54ef4ea8df0f6d2b2ccfd4e25825c694ca",
+  "key_digest_set_sha256": "e18b32c4a509249a06041721e64f9ab421bea896944bd065a5432886ecefc4cf",
+  "ordered_domain_sha256": "14eea7a93b06032daac1933756f3de8aa674fde027132066fa9c401360975a16",
+  "isolation": {
+    "keys": 1797096,
+    "domains": 412547,
+    "key_digest_set_sha256": "799a06f39cf077e2c26f2c6b2979c072965a92a2ed277c7bf7dc0ed7dbfce86f",
+    "ordered_domain_sha256": "8dbb5abcfb0dd361218109c60294b028b4b93dd1a276c473fbafb5fb1030da9f"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "population": "historical development only",
+  "matched_matrices": 48,
+  "checked_native_api_rows": 99339,
+  "timed_rows": 99339,
+  "batch_size": 512,
+  "seconds": 38.495016542001395,
+  "process_maxrss_bytes": 349159424,
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "python": "3.12.6",
+  "machine": "arm64",
+  "timing": {
+    "ensemble": {
+      "extraction_us_per_row": 25.548090397769016,
+      "prediction_us_per_row": 12.83826043267143,
+      "end_to_end_us_per_row": 38.38635083044045
+    },
+    "candidate": {
+      "extraction_us_per_row": 33.82786937830849,
+      "prediction_us_per_row": 1.078834746157812,
+      "end_to_end_us_per_row": 34.9067041244663
+    }
+  },
+  "historical_observed_pair_flips": {
+    "pairs": 580,
+    "source": 0,
+    "ensemble": 464
+  }
+}

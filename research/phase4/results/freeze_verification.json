@@ -1,0 +1,40 @@
+{
+  "model_manifest_sha256": "a04eac1b753fc6dc85d15a6283370c5ea04bbc686a8e16f40fd254630f5f6bb7",
+  "commands": [
+    {
+      "command": [
+        "research/.venv/bin/python",
+        "-B",
+        "research/phase4/verification.py"
+      ],
+      "started_utc": "2026-12-07T05:43:32.578821+00:00",
+      "finished_utc": "2026-12-07T05:43:36.447885+00:00",
+      "exit_code": 0,
+      "stdout": "Verified 140 release files and 93 original registered hashes"
+    },
+    {
+      "command": [
+        "research/.venv/bin/python",
+        "-B",
+        "research/phase4/evaluate.py",
+        "verify"
+      ],
+      "started_utc": "2026-12-07T05:43:36.447938+00:00",
+      "finished_utc": "2026-12-07T05:43:38.429712+00:00",
+      "exit_code": 0,
+      "stdout": "9b9e06e271fa2ac2f78f82db92190c01a91bdf1edfcb537a3895ad98e4833341"
+    },
+    {
+      "command": [
+        "research/.venv/bin/python",
+        "-B",
+        "research/phase3/package.py",
+        "--verify-registered"
+      ],
+      "started_utc": "2026-12-07T05:43:38.429752+00:00",
+      "finished_utc": "2026-12-07T05:43:40.673269+00:00",
+      "exit_code": 0,
+      "stdout": "9b9e06e271fa2ac2f78f82db92190c01a91bdf1edfcb537a3895ad98e4833341"
+    }
+  ]
+}

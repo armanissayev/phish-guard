@@ -1,0 +1,13 @@
+{
+  "audit_as_of":"2026-12-06","observation_access":"none","earliest_eligible_utc":"2027-01-01",
+  "approved_sources":[],"approved_frames":[],"independent_observations":0,
+  "candidates":[
+    {"source":"PhishTank","status":"historical upstream excluded","version":"historical online-valid snapshot pinned in research/configs/historical_sources.json","independent_release":null,"metadata_policy":"https://phishtank.org/developer_info.php"},
+    {"source":"Common Crawl / Tranco","status":"historical upstream excluded","version":["CC-MAIN-2026-43","CC-MAIN-2026-47","Y8JGG","JZWZY"],"independent_release":null,"rights":"https://commoncrawl.org/terms-of-use"},
+    {"source":"PhreshPhish","status":"examined benchmark excluded","version":"eca603e0ecd4f698f8d4d226c088659e72681239","metadata_export":"aedc3dd65fd92a187f5c174cd8a93a89588a98f6","independent_release":null},
+    {"source":"Debian Bookworm Homepages","status":"historical mining catalog excluded","release":"2023-06-12 snapshot","independent_release":null},
+    {"source":"OpenPhish","status":"prospective candidate only","rights":"academic access by application; noncommercial; redistribution restricted","policy":"https://openphish.com/academic_use.html","frame_version":null,"observation_dates":null,"upstream_independence":"unverified"},
+    {"source":"owner-controlled organizational archives","status":"prospective candidate only","evidence":"ownership plus dated benign resource evidence required","policy_example":"https://get.gov/domains/","rights":null,"frame_version":null,"observation_dates":null},
+    {"source":"independent abuse-intake provider","status":"prospective candidate only","rights":null,"frame_version":null,"observation_dates":null,"labeling":"two blinded reviewers plus independent incident corroboration"}
+  ]
+}

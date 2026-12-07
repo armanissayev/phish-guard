@@ -1,0 +1,14 @@
+{
+  "seed": 42,
+  "earliest_utc_date": "2027-01-01",
+  "quotas": {"phishing":4710,"http":1038,"https":2190},
+  "max_rows_per_domain": 2,
+  "primary_budget": 0.05,
+  "secondary_budgets": [0.01,0.10],
+  "bootstrap_draws": 10000,
+  "noninferiority_margin": -0.02,
+  "prevalences": [0.0001,0.001,0.01,0.05],
+  "design_effects": [1.2,1.5,2.0],
+  "sampling_weight": 1,
+  "sampling_order": "SHA-256 of UTF-8 JSON array [42,domain] followed by [42,canonical_key], ascending; quotas consume domain capacity across all classes"
+}
